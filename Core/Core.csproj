@@ -7,8 +7,13 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <PackageReference Include="CSharpFunctionalExtensions" Version="3.3.0" />
       <PackageReference Include="FluentResults" Version="3.16.0" />
-      <PackageReference Include="Notification.KafkaMessages" Version="1.0.1" />
+      <PackageReference Include="MediatR" Version="12.4.1" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="Application\DomainEventHandlers\" />
     </ItemGroup>
 
 </Project>

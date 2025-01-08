@@ -1,3 +1,6 @@
+using Api.Extensions;
+using Api.Middlewares;
+
 namespace Api;
 
 public class Program
@@ -5,27 +8,23 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-        
-        builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen();
-
+        var services = builder.Services;
+        var configuration = builder.Configuration;
         
         // Extensions
-        builder.Services.AddFluentEmail("carsharing.petproj@yandex.ru")
-            .AddSmtpSender("smtp.yandex.ru", 465, "carsharing.petproj", "kagmYt-3vexqy-quxwyv");
-        
+        services
+            .AddPostgresDataContext(configuration)
+            .AddInbox()
+            .AddInboxBackgroundJob()
+            .ConfigureSerilog(configuration)
+            .ConfigureFluentEmail(configuration)
+            .AddRetryPolicies()
+            .AddExceptionHandlerMiddleware();
         
         var app = builder.Build();
 
-        // Configure the HTTP request pipeline.
-        if (app.Environment.IsDevelopment())
-        {
-            app.UseSwagger();
-            app.UseSwaggerUI();
-        }
-
-        app.UseHttpsRedirection();
-
+        app.UseMiddleware<ExceptionHandlerMiddleware>();
+        
         app.Run();
     }
 }
