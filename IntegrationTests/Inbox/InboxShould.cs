@@ -1,6 +1,4 @@
-using Core.Domain.EmailAggregate;
-using Core.Domain.SharedKernel;
-using Core.Domain.SharedKernel.ValueObjects;
+using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 using JsonNet.ContractResolvers;
 using Newtonsoft.Json;
 using Xunit;
@@ -11,10 +9,10 @@ public class InboxShould : IntegrationTestBase
 {
     private Infrastructure.Adapters.Postgres.Inbox.Inbox _inbox = null!;
 
-    private readonly Email _email = Email.Create(EmailAddress.Create("test@test.com"),
-        EmailPart.Create("Subject"),
-        EmailPart.Create("Body"),
-        EmailPart.Create("Html"));
+    private readonly IInputConsumerEvent _event = new ConfirmationTokenCreatedConsumerEvent(
+        Guid.NewGuid(), 
+        "test@test.com", 
+        "some url");
     
     private readonly JsonSerializerSettings _jsonSerializerSettings = new()
     {
@@ -26,16 +24,15 @@ public class InboxShould : IntegrationTestBase
     public async Task CanSaveEvents()
     {
         // Arrange
-        _email.AddCreatedDomainEvent(Guid.NewGuid());
         _inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
 
         // Act
-        await _inbox.Save(_email);
+        await _inbox.Save(_event);
 
         // Assert
         var existsEvents = Context.Inbox.Take(1).ToList();
-        var @event  = JsonConvert.DeserializeObject<DomainEvent>(existsEvents.First().Content, _jsonSerializerSettings);
-        Assert.NotNull(@event);
-        Assert.Equivalent(_email.DomainEvents[0], @event);
+        var actualEvent  = JsonConvert.DeserializeObject<IInputConsumerEvent>(existsEvents.First().Content, _jsonSerializerSettings);
+        Assert.NotNull(actualEvent);
+        Assert.Equivalent(_event, actualEvent);
     }
 }

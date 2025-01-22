@@ -15,7 +15,7 @@ public class SmtpRetryPolicy(ILogger<SmtpRetryPolicy> logger)
                     retryCount: 3, 
                     fastFirst: true), 
                 onRetry: (_, time, retryCount, _) => logger.LogWarning(
-                    "Retrying to db after: {time}, reattempt number: {attemptCount}", time, retryCount));
+                    "Retrying sent email after: {time}, reattempt number: {attemptCount}", time, retryCount));
     
     public async Task<SendResponse> ExecuteAsync(Func<Task<SendResponse>> action) => 
         await Policy.ExecuteAsync(action.Invoke);

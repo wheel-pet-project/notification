@@ -1,8 +1,10 @@
-using Core.Domain.SharedKernel;
+using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 using JsonNet.ContractResolvers;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using Npgsql;
 using Quartz;
 
 namespace Infrastructure.Adapters.Postgres.Inbox;
@@ -14,7 +16,7 @@ public class InboxBackgroundJob(
 {
     private readonly JsonSerializerSettings _jsonSerializerSettings = new()
     {
-        ContractResolver = new PrivateSetterContractResolver(),
+        ContractResolver = new PrivateSetterAndCtorContractResolver(),
         TypeNameHandling = TypeNameHandling.All
     };
     
@@ -25,22 +27,22 @@ public class InboxBackgroundJob(
         if (inboxEventSequence.Count > 0)
         {
             var events = inboxEventSequence.Select(e =>
-                JsonConvert.DeserializeObject<DomainEvent>(e.Content, _jsonSerializerSettings)).ToList();
+                JsonConvert.DeserializeObject<IInputConsumerEvent>(e.Content, _jsonSerializerSettings)).ToList();
             
             await using var transaction = await context.Database.BeginTransactionAsync();
             try
             {
-                foreach (var domainEvent in events) 
-                    await mediator.Publish(domainEvent, jobContext.CancellationToken);
+                foreach (var inputEvent in events)
+                    await mediator.Send(inputEvent!.ToCommand(), jobContext.CancellationToken);
 
-                foreach (var @event in inboxEventSequence) 
+                foreach (var @event in inboxEventSequence)
                     @event.MarkProcessed();
                 context.Inbox.UpdateRange(inboxEventSequence);
-                
+
                 await context.SaveChangesAsync();
                 await transaction.CommitAsync();
             }
-            catch
+            catch (NpgsqlException)
             {
                 await transaction.RollbackAsync();
             }

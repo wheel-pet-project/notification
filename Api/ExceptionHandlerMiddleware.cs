@@ -1,7 +1,7 @@
 using Core.Exceptions;
 using Npgsql;
 
-namespace Api.Middlewares;
+namespace Api;
 
 public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logger) : IMiddleware
 {

@@ -1,11 +1,10 @@
-using Core.Domain.EmailAggregate.DomainEvents;
-using Core.Domain.SharedKernel;
 using Core.Domain.SharedKernel.Exceptions.ArgumentException;
 using Core.Domain.SharedKernel.ValueObjects;
+using CSharpFunctionalExtensions;
 
 namespace Core.Domain.EmailAggregate;
 
-public sealed class Email : Aggregate
+public sealed class Email : Entity<Guid>
 {
     private Email(){}
 
@@ -17,9 +16,7 @@ public sealed class Email : Aggregate
         Body = body;
         Html = html;
     }
-
     
-    public Guid Id { get; private set; }
     
     public EmailAddress ToAddress { get; private set; } = null!;
 
@@ -28,9 +25,6 @@ public sealed class Email : Aggregate
     public EmailPart Body { get; private set; } = null!;
 
     public EmailPart? Html { get; private set; }
-
-    public void AddCreatedDomainEvent(Guid eventId) =>
-        AddDomainEvent(new EmailCreatedDomainEvent(eventId, ToAddress, Subject, Body, Html));
     
     public static Email Create(EmailAddress toAddress, EmailPart subject, EmailPart body, EmailPart? html = null)
     {

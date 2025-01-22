@@ -1,6 +1,4 @@
-using Core.Domain.SharedKernel;
-using Core.Ports.Postgres;
-using JsonNet.ContractResolvers;
+using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 using Newtonsoft.Json;
 
 namespace Infrastructure.Adapters.Postgres.Inbox;
@@ -9,29 +7,28 @@ public class Inbox(DataContext context) : IInbox
 {
     private readonly JsonSerializerSettings _jsonSettings = new() { TypeNameHandling = TypeNameHandling.All };
     
-    public async Task<bool> Save(IAggregate aggregate)
+    public async Task Save(IInputConsumerEvent inputConsumerEvent)
     {
-        var inboxEvents = aggregate.DomainEvents.Select(e => new InboxEvent
+        var inboxEvent = new InboxEvent
         {
-            EventId = e.EventId,
-            Type = e.GetType().Name,
-            Content = JsonConvert.SerializeObject(e, _jsonSettings),
+            EventId = inputConsumerEvent.EventId,
+            Type = inputConsumerEvent.GetType().Name,
+            Content = JsonConvert.SerializeObject(inputConsumerEvent, _jsonSettings),
             OccurredOnUtc = DateTime.UtcNow
-        }).ToList();
+        };
 
         await using var transaction = await context.Database.BeginTransactionAsync();
         try
         {
-            await context.Inbox.AddRangeAsync(inboxEvents);
+            await context.Inbox.AddAsync(inboxEvent);
             
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
-            return true;
         }
         catch
         {
             await transaction.RollbackAsync();
-            return false;
+            throw;
         }
     }
 }

@@ -1,4 +1,4 @@
-using Core.Application.UseCases.CreateConfirmationEmail;
+using Core.Application.UseCases.SendConfirmationEmail;
 using Core.Domain.EmailAggregate;
 using Core.Domain.Services;
 using Core.Domain.SharedKernel.ValueObjects;
@@ -10,7 +10,7 @@ namespace UnitTests.Core.Application.UseCases;
 
 public class SendConfirmationEmailHandlerShould
 {
-    private readonly CreateConfirmationEmailCommand _command = new("test@test.com", "some-confirmation-url");
+    private readonly SendConfirmationEmailCommand _command = new("test@test.com", "some-confirmation-url");
     
     [Fact]
     public async Task CanSendEmail()
@@ -47,11 +47,11 @@ public class SendConfirmationEmailHandlerShould
         private readonly Mock<ICreateEmailService> _createEmailServiceMock = new();
         private readonly Mock<ISmtpSender> _smtpSenderMock = new();
         
-        public CreateConfirmationEmailHandler Build()
+        public SendConfirmationEmailHandler Build()
         {
             _createEmailServiceMock.Setup(x => x.CreateConfirmationEmail(It.IsAny<string>(), It.IsAny<EmailAddress>()))
                 .Returns(It.IsAny<Email>());
-            return new CreateConfirmationEmailHandler(_createEmailServiceMock.Object, _smtpSenderMock.Object);
+            return new SendConfirmationEmailHandler(_createEmailServiceMock.Object, _smtpSenderMock.Object);
         }
 
         public void ConfigureSmtpSender(bool sendEmailShouldReturn) => _smtpSenderMock

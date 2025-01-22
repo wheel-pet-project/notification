@@ -1,6 +1,3 @@
-using Api.Extensions;
-using Api.Middlewares;
-
 namespace Api;
 
 public class Program
@@ -13,13 +10,16 @@ public class Program
         
         // Extensions
         services
-            .AddPostgresDataContext(configuration)
-            .AddInbox()
-            .AddInboxBackgroundJob()
-            .ConfigureSerilog(configuration)
-            .ConfigureFluentEmail(configuration)
-            .AddRetryPolicies()
-            .AddExceptionHandlerMiddleware();
+            .RegisterDomainServices()
+            .RegisterPostgresDataContext(configuration)
+            .RegisterMediatrAndPipelines()
+            .RegisterInbox()
+            .RegisterInboxBackgroundJob()
+            .RegisterMassTransit()
+            .RegisterFluentEmailAndSmtpSender(configuration)
+            .RegisterSerilog(configuration)
+            .RegisterRetryPolicies()
+            .RegisterExceptionHandlerMiddleware();
         
         var app = builder.Build();
 

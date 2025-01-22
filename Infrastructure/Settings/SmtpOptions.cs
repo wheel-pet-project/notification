@@ -1,6 +1,6 @@
 namespace Infrastructure.Settings;
 
-public class SmtpSettings
+public class SmtpOptions
 {
     public required string DefaultFromAddress { get; init; }
     

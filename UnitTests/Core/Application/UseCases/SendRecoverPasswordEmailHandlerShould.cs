@@ -1,4 +1,4 @@
-using Core.Application.UseCases.CreateRecoverPasswordEmail;
+using Core.Application.UseCases.SendPasswordRecoveryEmail;
 using Core.Domain.EmailAggregate;
 using Core.Domain.Services;
 using Core.Domain.SharedKernel.ValueObjects;
@@ -10,7 +10,7 @@ namespace UnitTests.Core.Application.UseCases;
 
 public class SendRecoverPasswordEmailHandlerShould
 {
-    private readonly CreateRecoverPasswordEmailCommand _command = new("test@test.com", "some-recovery-url");
+    private readonly SendPasswordRecoveryEmailCommand _command = new("test@test.com", "some-recovery-url");
     
     [Fact]
     public async Task CanSendEmail()
@@ -47,12 +47,12 @@ public class SendRecoverPasswordEmailHandlerShould
         private readonly Mock<ICreateEmailService> _createEmailServiceMock = new();
         private readonly Mock<ISmtpSender> _smtpSenderMock = new();
         
-        public CreateRecoverPasswordEmailHandler Build()
+        public SendPasswordRecoveryEmailHandler Build()
         {
             _createEmailServiceMock
                 .Setup(x => x.CreateRecoverPasswordEmail(It.IsAny<string>(), It.IsAny<EmailAddress>()))
                 .Returns(It.IsAny<Email>());
-            return new CreateRecoverPasswordEmailHandler(_createEmailServiceMock.Object, _smtpSenderMock.Object);
+            return new SendPasswordRecoveryEmailHandler(_createEmailServiceMock.Object, _smtpSenderMock.Object);
         }
 
         public void ConfigureSmtpSender(bool sendEmailShouldReturn) => _smtpSenderMock
