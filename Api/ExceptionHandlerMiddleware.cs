@@ -1,4 +1,3 @@
-using Core.Exceptions;
 using Npgsql;
 
 namespace Api;
@@ -11,19 +10,18 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
         {
             await next(context);
         }
-        catch (DomainException ex)
-        {
-            logger.LogCritical(
-                "DomainException, name: {name}, description: {description}, inner exception: {@innerException}",
-                nameof(ex), ex.Description, ex.InnerException);
-        }
         catch (NpgsqlException ex)
         {
             logger.LogError("NpgsqlException, name: {name}, exception: {exception}", nameof(ex), ex);
+        }
+        catch (ArgumentException ex)
+        {
+            logger.LogWarning("ArgumentException, exception: {exception}", ex);
         }
         catch (Exception ex)
         {
             logger.LogCritical("Unhandled exception, name: {name}, exception: {exception}", nameof(ex), ex);
         }
+        
     }
 }
