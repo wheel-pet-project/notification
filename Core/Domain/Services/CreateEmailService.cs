@@ -8,8 +8,8 @@ public class CreateEmailService : ICreateEmailService
 {
     public Email CreateConfirmationEmail(string confirmationUrl, EmailAddress toAddress)
     {
-        if (string.IsNullOrEmpty(confirmationUrl))
-            throw new ValueIsRequiredException("Confirmation url is required");
+        if (string.IsNullOrWhiteSpace(confirmationUrl))
+            throw new ValueIsRequiredException($"{nameof(confirmationUrl)} is required");
         
         var subject = EmailPart.Create("Подтвердите электронную почту");
         var body = EmailPart.Create($"Для подтверждения электронной почты пройдите по этой ссылке — {confirmationUrl}");
@@ -19,8 +19,8 @@ public class CreateEmailService : ICreateEmailService
 
     public Email CreateRecoverPasswordEmail(string recoverUrl, EmailAddress toAddress)
     {
-        if (string.IsNullOrEmpty(recoverUrl))
-            throw new ValueIsRequiredException("Recovery url is required");
+        if (string.IsNullOrWhiteSpace(recoverUrl))
+            throw new ValueIsRequiredException($"{nameof(recoverUrl)} is required");
         
         var subject = EmailPart.Create("Восстановление пароля");
         var body = EmailPart.Create($"Для восстановления пароля пройдите по этой ссылке — {recoverUrl}");

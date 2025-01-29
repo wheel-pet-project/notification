@@ -22,6 +22,6 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
         {
             logger.LogCritical("Unhandled exception, name: {name}, exception: {exception}", nameof(ex), ex);
         }
-        
+        // TODO: будет ли вообще работать middleware без http запросов, если пайплайна нет???
     }
 }

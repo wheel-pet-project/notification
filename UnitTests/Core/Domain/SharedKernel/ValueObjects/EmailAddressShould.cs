@@ -7,7 +7,7 @@ namespace UnitTests.Core.Domain.SharedKernel.ValueObjects;
 public class EmailAddressShould
 {
     [Fact]
-    public void CanCreateEmailAddress()
+    public void CreateEmailAddress()
     {
         // Arrange
         var input = "test@test.com";
@@ -22,7 +22,7 @@ public class EmailAddressShould
     [Theory]
     [InlineData("")]
     [InlineData(null)]
-    public void CanThrowValueIsRequiredExceptionIfEmailAddressIsNullOrEmpty(string input)
+    public void ThrowValueIsRequiredExceptionIfEmailAddressIsNullOrEmpty(string input)
     {
         // Arrange
 
@@ -34,7 +34,7 @@ public class EmailAddressShould
     }
 
     [Fact]
-    public void CanParseEmailAddress()
+    public void ParseEmailAddress()
     {
         // Arrange
         var expected = "test@test.com";
@@ -48,7 +48,7 @@ public class EmailAddressShould
     }
 
     [Fact]
-    public void CanThrowValueOutOfRangeExceptionIfEmailGreaterThan60()
+    public void ThrowValueOutOfRangeExceptionIfEmailGreaterThan60()
     {
         // Arrange
         var input = new string('e', 60);
@@ -66,7 +66,7 @@ public class EmailAddressShould
     [InlineData("test@com")]
     [InlineData("test.com")]
     [InlineData("test@")]
-    public void CanThrowValueIsInvalidExceptionIfEmailIsInvalid(string input)
+    public void ThrowValueIsInvalidExceptionIfEmailIsInvalid(string input)
     {
         // Arrange
 
@@ -78,7 +78,7 @@ public class EmailAddressShould
     }
 
     [Fact]
-    public void CanCorrectlyDefineEqualOperator()
+    public void CorrectlyDefineEqualOperator()
     {
         // Arrange
         var email1 = EmailAddress.Create("test@test.com");

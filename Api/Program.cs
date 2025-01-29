@@ -11,13 +11,13 @@ public class Program
         // Extensions
         services
             .RegisterDomainServices()
-            .RegisterPostgresDataContext(configuration)
+            .RegisterPostgresDataContext()
             .RegisterMediatrAndPipelines()
             .RegisterInbox()
             .RegisterInboxBackgroundJob()
             .RegisterMassTransit()
-            .RegisterFluentEmailAndSmtpSender(configuration)
-            .RegisterSerilog(configuration)
+            .RegisterFluentEmailAndSmtpSender()
+            .RegisterSerilog()
             .RegisterRetryPolicies()
             .RegisterExceptionHandlerMiddleware();
         

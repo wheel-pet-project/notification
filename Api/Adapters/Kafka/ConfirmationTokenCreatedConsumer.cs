@@ -1,8 +1,7 @@
 using Infrastructure.Adapters.Postgres.Inbox;
 using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 using MassTransit;
-using NotificationKafkaEvents;
-using Npgsql;
+using To.NotificationKafkaEvents;
 
 namespace Api.Adapters.Kafka;
 
@@ -15,7 +14,11 @@ public class ConfirmationTokenCreatedConsumer(IInbox inbox) : IConsumer<Confirma
             @event.EventId,
             @event.EmailAddress,
             @event.ConfirmationUrl);
+        
+        var isSuccess = await inbox.Save(inputConsumerEvent);
+        if (isSuccess is false)
+            throw new ConsumerCanceledException("Could not save event in inbox");
 
-        await inbox.Save(inputConsumerEvent);
+        await context.ConsumeCompleted;
     }
 }

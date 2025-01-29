@@ -2,7 +2,6 @@ using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 using JsonNet.ContractResolvers;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Npgsql;
 using Quartz;
@@ -22,7 +21,11 @@ public class InboxBackgroundJob(
     
     public async Task Execute(IJobExecutionContext jobContext)
     {
-        var inboxEventSequence = await context.Inbox.Where(x => x.ProcessedOnUtc == null).Take(50).ToListAsync();
+        var inboxEventSequence = await context.Inbox
+            .Where(x => x.ProcessedOnUtc == null)
+            .OrderBy(x => x.OccurredOnUtc)
+            .Take(50)
+            .ToListAsync();
 
         if (inboxEventSequence.Count > 0)
         {

@@ -13,7 +13,7 @@ public class SendRecoverPasswordEmailHandlerShould
     private readonly SendPasswordRecoveryEmailCommand _command = new("test@test.com", "some-recovery-url");
     
     [Fact]
-    public async Task CanSendEmail()
+    public async Task SendEmail()
     {
         // Arrange
         var handlerBuilder = new HandlerBuilder();
@@ -28,7 +28,7 @@ public class SendRecoverPasswordEmailHandlerShould
     }
 
     [Fact]
-    public async Task CanReturnFalseResultIfSmtpReturnFalse()
+    public async Task ReturnFalseResultIfSmtpReturnFalse()
     {
         // Arrange
         var handlerBuilder = new HandlerBuilder();

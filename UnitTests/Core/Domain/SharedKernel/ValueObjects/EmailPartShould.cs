@@ -7,7 +7,7 @@ namespace UnitTests.Core.Domain.SharedKernel.ValueObjects;
 public class EmailPartShould
 {
     [Fact]
-    public void CanCreateCorrectEmailPart()
+    public void CreateCorrectEmailPart()
     {
         // Arrange
         var input = "some part";
@@ -22,7 +22,7 @@ public class EmailPartShould
     [Theory]
     [InlineData("")]
     [InlineData(null)]
-    public void CanThrowValueIsRequiredExceptionWhenPartIsNullOrEmpty(string input)
+    public void ThrowValueIsRequiredExceptionWhenPartIsNullOrEmpty(string input)
     {
         // Arrange
 
@@ -34,7 +34,7 @@ public class EmailPartShould
     }
 
     [Fact]
-    public void CanParseEmailPart()
+    public void ParseEmailPart()
     {
         // Arrange
         var expected = "some part";
@@ -48,7 +48,7 @@ public class EmailPartShould
     }
 
     [Fact]
-    public void CanThrowValueOutOfRangeExceptionIfPartGreaterThan300()
+    public void ThrowValueOutOfRangeExceptionIfPartGreaterThan300()
     {
         // Arrange
         var input = new string('*', 301);
@@ -61,7 +61,7 @@ public class EmailPartShould
     }
 
     [Fact]
-    public void CanCorrectlyDefineEqualOperator()
+    public void CorrectlyDefineEqualOperator()
     {
         // Arrange
         var part1 = EmailPart.Create("some part");

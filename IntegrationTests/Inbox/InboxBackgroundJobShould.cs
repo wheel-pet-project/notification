@@ -25,7 +25,7 @@ public class InboxBackgroundJobShould : IntegrationTestBase
     };
     
     [Fact]
-    public async Task CanMarkProcessedEvents()
+    public async Task MarkProcessedEvents()
     {
         // Arrange
         _inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
@@ -45,7 +45,7 @@ public class InboxBackgroundJobShould : IntegrationTestBase
     }
 
     [Fact]
-    public async Task CanReadAndMediatorSendCommandOneTimes()
+    public async Task ReadAndMediatorSendCommandOneTimes()
     {
         // Arrange
         _inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);

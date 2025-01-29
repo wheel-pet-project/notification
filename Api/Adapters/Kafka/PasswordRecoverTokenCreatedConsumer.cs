@@ -1,7 +1,7 @@
 using Infrastructure.Adapters.Postgres.Inbox;
 using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 using MassTransit;
-using NotificationKafkaEvents;
+using To.NotificationKafkaEvents;
 
 namespace Api.Adapters.Kafka;
 
@@ -15,6 +15,10 @@ public class PasswordRecoverTokenCreatedConsumer(IInbox inbox) : IConsumer<Passw
             @event.EmailAddress,
             @event.RecoveryUrl);
 
-        await inbox.Save(inputConsumerEvent);
+        var isSuccess = await inbox.Save(inputConsumerEvent);
+        if (isSuccess is false)
+            throw new ConsumerCanceledException("Could not save event in inbox");
+
+        await context.ConsumeCompleted;
     }
 }

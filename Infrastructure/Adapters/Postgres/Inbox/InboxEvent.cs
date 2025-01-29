@@ -12,5 +12,6 @@ public class InboxEvent
 
     public DateTime? ProcessedOnUtc { get; private set; }
     
+    
     public void MarkProcessed() => ProcessedOnUtc = DateTime.UtcNow;
 }

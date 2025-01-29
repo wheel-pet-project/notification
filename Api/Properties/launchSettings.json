@@ -14,9 +14,21 @@
       "dotnetRunMessages": true,
       "launchBrowser": false,
       "launchUrl": "swagger",
-      "applicationUrl": "http://localhost:8084",
+      "applicationUrl": "http://localhost:6100",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5420",
+        "POSTGRES_DB": "notification_db",
+        "POSTGRES_USER": "postgres",
+        "POSTGRES_PASSWORD": "password",
+        "BOOTSTRAP_SERVERS": "localhost:9092",
+        "SMTP_DEFAULT_FROM_ADDRESS": "carsharing@carsh.com",
+        "SMTP_HOST": "localhost",
+        "SMTP_PORT": "2525",
+        "SMTP_USER": "smtp",
+        "SMTP_PASSWORD": "password",
+        "MONGO_CONNECTION_STRING" : "mongodb://carsharing:12s56daw4gby@localhost:27017/notification?authSource=admin"
       }
     },
     "https": {
@@ -24,9 +36,21 @@
       "dotnetRunMessages": true,
       "launchBrowser": false,
       "launchUrl": "swagger",
-      "applicationUrl": "https://localhost:8085;http://localhost:8084",
+      "applicationUrl": "https://localhost:6101;http://localhost:6100",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "POSTGRES_HOST": "localhost",
+        "POSTGRES_PORT": "5420",
+        "POSTGRES_DB": "notification_db",
+        "POSTGRES_USER": "postgres",
+        "POSTGRES_PASSWORD": "password",
+        "BOOTSTRAP_SERVERS": "localhost:9092",
+        "SMTP_DEFAULT_FROM_ADDRESS": "carsharing@carsh.com",
+        "SMTP_HOST": "localhost",
+        "SMTP_PORT": "2525",
+        "SMTP_USER": "smtp",
+        "SMTP_PASSWORD": "password",
+        "MONGO_CONNECTION_STRING" : "mongodb://carsharing:12s56daw4gby@localhost:27017/notification?authSource=admin"
       }
     },
     "IIS Express": {

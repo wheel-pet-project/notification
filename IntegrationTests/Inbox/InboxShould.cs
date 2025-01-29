@@ -21,7 +21,7 @@ public class InboxShould : IntegrationTestBase
     };
     
     [Fact]
-    public async Task CanSaveEvents()
+    public async Task SaveEvents()
     {
         // Arrange
         _inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net;
 using System.Net.Mail;
 using Api.Adapters.Kafka;
@@ -13,31 +12,29 @@ using Infrastructure.Adapters.Smtp;
 using Infrastructure.Settings;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
-using NotificationKafkaEvents;
 using Npgsql;
 using Quartz;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.SystemConsole.Themes;
+using To.NotificationKafkaEvents;
 
 namespace Api;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection RegisterPostgresDataContext(this IServiceCollection services, 
-        IConfiguration configuration)
+    public static IServiceCollection RegisterPostgresDataContext(this IServiceCollection services)
     {
-        var dbSettings = configuration.GetSection("DbConnectionSettings").Get<DbConnectionSettings>();
         var dataSourceBuilder = new NpgsqlDataSourceBuilder
         {
             ConnectionStringBuilder =
             {
-                ApplicationName = "Notification",
-                Host = dbSettings!.Host,
-                Port = dbSettings.Port,
-                Database = dbSettings.Database,
-                Username = dbSettings.Username,
-                Password = dbSettings.Password
+                ApplicationName = "Notification#" + Environment.MachineName,
+                Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
+                Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5420"),
+                Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "notification_db",
+                Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
+                Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password"
             }
         };
         var dataSource = dataSourceBuilder.Build(); 
@@ -80,39 +77,32 @@ public static class ServiceCollectionExtensions
                 
                 rider.UsingKafka((context, k) =>
                 {
-                    k.Host("localhost:9092");
-                    k.TopicEndpoint<ConfirmationTokenCreated>("confirmation-token-created-topic", "notification-consumer-group-1",
+                    k.Host(Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS"));
+                    k.TopicEndpoint<ConfirmationTokenCreated>("confirmation-token-created-topic", 
+                        "notification-consumer-group-1",
                         e =>
                         {
                             e.EnableAutoOffsetStore = false;
                             e.EnablePartitionEof = true;
                             e.AutoOffsetReset = AutoOffsetReset.Earliest;
                             e.CreateIfMissing();
-                            e.UseKillSwitch(cfg => cfg.SetActivationThreshold(1).SetRestartTimeout(TimeSpan.FromMinutes(1)).SetTripThreshold(0.05).SetTrackingPeriod(TimeSpan.FromMinutes(1)));
+                            e.UseKillSwitch(cfg =>
+                                cfg.SetActivationThreshold(1).SetRestartTimeout(TimeSpan.FromMinutes(1))
+                                    .SetTripThreshold(0.05).SetTrackingPeriod(TimeSpan.FromMinutes(1)));
                             e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
-                            e.ConfigureConsumer<ConfirmationTokenCreatedConsumer>(context, c =>
-                            {
-                                // c.UseCircuitBreaker(cfg =>
-                                // {
-                                //     cfg.ActiveThreshold = 5;
-                                //     cfg.ResetInterval = TimeSpan.FromSeconds(20);
-                                //     cfg.Handle<NpgsqlException>();
-                                // });
-                                // c.UseDelayedRedelivery(cfg =>
-                                // {
-                                //     cfg.Interval(3, TimeSpan.FromSeconds(10));
-                                //     cfg.Handle<NpgsqlException>();
-                                // });
-                            });
+                            e.ConfigureConsumer<ConfirmationTokenCreatedConsumer>(context);
                         });
-                    k.TopicEndpoint<PasswordRecoverTokenCreated>("password-recover-token-created-topic", "notification-consumer-group-1",
+                    k.TopicEndpoint<PasswordRecoverTokenCreated>("password-recover-token-created-topic", 
+                        "notification-consumer-group-1",
                         e =>
                         {
                             e.EnableAutoOffsetStore = false;
                             e.EnablePartitionEof = true;
                             e.AutoOffsetReset = AutoOffsetReset.Earliest;
                             e.CreateIfMissing();
-                            e.UseKillSwitch(cfg => cfg.SetActivationThreshold(1).SetRestartTimeout(m: 1).SetTripThreshold(0.2).SetTrackingPeriod(m: 1));
+                            e.UseKillSwitch(cfg =>
+                                cfg.SetActivationThreshold(1).SetRestartTimeout(TimeSpan.FromMinutes(1))
+                                    .SetTripThreshold(0.05).SetTrackingPeriod(TimeSpan.FromMinutes(1)));
                             e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
                             e.ConfigureConsumer<PasswordRecoverTokenCreatedConsumer>(context);
                         });
@@ -123,19 +113,18 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection RegisterFluentEmailAndSmtpSender(this IServiceCollection services,
-        IConfiguration configuration)
+    public static IServiceCollection RegisterFluentEmailAndSmtpSender(this IServiceCollection services)
     {
-        var smtpOptions = configuration.GetSection("SmtpOptions").Get<SmtpOptions>();
-        services.Configure<SmtpOptions>(configuration.GetSection("SmtpOptions"));
-        
-        services.AddFluentEmail(smtpOptions!.DefaultFromAddress)
+        Console.WriteLine(Environment.GetEnvironmentVariable("SMTP_HOST")!);
+        services.AddFluentEmail(Environment.GetEnvironmentVariable("SMTP_DEFAULT_FROM_ADDRESS"))
             .AddSmtpSender(new SmtpClient
             {
-                Host = smtpOptions.Host,
-                Port = smtpOptions.Port,
+                Host = Environment.GetEnvironmentVariable("SMTP_HOST")!,
+                Port = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT")!),
                 EnableSsl = false,
-                Credentials = new NetworkCredential(smtpOptions.Username, smtpOptions.Password),
+                Credentials = new NetworkCredential(
+                    Environment.GetEnvironmentVariable("SMTP_USER"), 
+                    Environment.GetEnvironmentVariable("SMTP_PASSWORD")),
                 DeliveryMethod = SmtpDeliveryMethod.Network
             });
 
@@ -144,14 +133,11 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection RegisterSerilog(this IServiceCollection services,
-        IConfiguration configuration)
-    {
-        var settings = configuration.GetSection("MongoSettings").Get<MongoSettings>();
-
+    public static IServiceCollection RegisterSerilog(this IServiceCollection services)
+    { 
         Log.Logger = new LoggerConfiguration()
             .WriteTo.Console(theme: AnsiConsoleTheme.Sixteen)
-            .WriteTo.MongoDBBson(settings!.ConnectionString,
+            .WriteTo.MongoDBBson(Environment.GetEnvironmentVariable("MONGO_CONNECTION_STRING")!,
                 "logs",
                 LogEventLevel.Verbose,
                 50,

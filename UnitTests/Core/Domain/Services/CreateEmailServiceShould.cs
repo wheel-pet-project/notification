@@ -8,7 +8,7 @@ namespace UnitTests.Core.Domain.Services;
 public class CreateEmailServiceShould
 {
     [Fact]
-    public void CanCreateConfirmationEmail()
+    public void CreateConfirmationEmail()
     {
         // Arrange
         var service = new CreateEmailService();
@@ -27,7 +27,8 @@ public class CreateEmailServiceShould
     [Theory]
     [InlineData("")]
     [InlineData(null)]
-    public void CanThrowValueIsRequiredExceptionIfConfirmationUrlIsNullOrEmpty(string confirmationUrl)
+    [InlineData(" ")]
+    public void ThrowValueIsRequiredExceptionIfConfirmationUrlIsNullOrWhiteSpace(string confirmationUrl)
     {
         // Arrange
         var service = new CreateEmailService();
@@ -41,7 +42,7 @@ public class CreateEmailServiceShould
     }
 
     [Fact]
-    public void CanCreateRecoverPasswordEmail()
+    public void CreateRecoverPasswordEmail()
     {
         // Arrange
         var service = new CreateEmailService();
@@ -60,7 +61,8 @@ public class CreateEmailServiceShould
     [Theory]
     [InlineData("")]
     [InlineData(null)]
-    public void CanThrowValueIsRequiredExceptionIfRecoverUrlIsNullOrEmpty(string recoverUrl)
+    [InlineData(" ")]
+    public void ThrowValueIsRequiredExceptionIfRecoverUrlIsNullOrWhiteSpace(string recoverUrl)
     {
         // Arrange
         var service = new CreateEmailService();

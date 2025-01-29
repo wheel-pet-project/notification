@@ -8,7 +8,7 @@ namespace UnitTests.Core.Domain.EmailAggregate;
 public class EmailShould
 {
     [Fact]
-    public void CanCreateCorrectEmail()
+    public void CreateCorrectEmail()
     {
         // Arrange
         var toAddress = EmailAddress.Create("test@test.com");
@@ -30,7 +30,7 @@ public class EmailShould
     [InlineData(null, "subject", "body")]
     [InlineData("test@test.com", null, "body")]
     [InlineData("test@test.com", "subject", null)]
-    public void CanThrowValueIsRequiredExceptionIfAnyRequiredPartIsNull(string? toAddress = null, string? subject = null, 
+    public void ThrowValueIsRequiredExceptionIfAnyRequiredPartIsNull(string? toAddress = null, string? subject = null, 
         string? body = null)
     {
         // Arrange

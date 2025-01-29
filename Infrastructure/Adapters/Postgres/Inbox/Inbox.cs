@@ -7,7 +7,7 @@ public class Inbox(DataContext context) : IInbox
 {
     private readonly JsonSerializerSettings _jsonSettings = new() { TypeNameHandling = TypeNameHandling.All };
     
-    public async Task Save(IInputConsumerEvent inputConsumerEvent)
+    public async Task<bool> Save(IInputConsumerEvent inputConsumerEvent)
     {
         var inboxEvent = new InboxEvent
         {
@@ -24,11 +24,12 @@ public class Inbox(DataContext context) : IInbox
             
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
+            return true;
         }
         catch
         {
             await transaction.RollbackAsync();
-            throw;
+            return false;
         }
     }
 }

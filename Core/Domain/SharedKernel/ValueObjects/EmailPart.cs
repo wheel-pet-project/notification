@@ -17,7 +17,7 @@ public class EmailPart : ValueObject
 
     public static EmailPart Create(string input)
     {
-        if (string.IsNullOrEmpty(input)) throw new ValueIsRequiredException("Email address cannot be null or empty");
+        if (string.IsNullOrWhiteSpace(input)) throw new ValueIsRequiredException("Email address cannot be null or empty");
         
         var part = input.Trim();
         
