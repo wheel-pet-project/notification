@@ -36,10 +36,12 @@ public class InboxBackgroundJob(
             try
             {
                 foreach (var inputEvent in events)
-                    await mediator.Send(inputEvent!.ToCommand(), jobContext.CancellationToken);
-
-                foreach (var @event in inboxEventSequence)
-                    @event.MarkProcessed();
+                {
+                    var isSuccess = await mediator.Send(inputEvent!.ToCommand(), jobContext.CancellationToken);
+                    if (isSuccess)
+                        inboxEventSequence.FirstOrDefault(x => x.EventId == inputEvent.EventId)!.MarkProcessed();
+                }
+                
                 context.Inbox.UpdateRange(inboxEventSequence);
 
                 await context.SaveChangesAsync();
