@@ -21,28 +21,28 @@ public class InboxBackgroundJob(
     
     public async Task Execute(IJobExecutionContext jobContext)
     {
-        var inboxEventSequence = await context.Inbox
+        var inboxEventDictionary = await context.Inbox
             .Where(x => x.ProcessedOnUtc == null)
             .OrderBy(x => x.OccurredOnUtc)
             .Take(50)
-            .ToListAsync();
-
-        if (inboxEventSequence.Count > 0)
+            .ToDictionaryAsync(x => x.EventId);
+        
+        
+        if (inboxEventDictionary.Count > 0)
         {
-            var events = inboxEventSequence.Select(e =>
+            var consumerEvents = inboxEventDictionary.Values.Select(e =>
                 JsonConvert.DeserializeObject<IInputConsumerEvent>(e.Content, _jsonSerializerSettings)).ToList();
             
             await using var transaction = await context.Database.BeginTransactionAsync();
             try
             {
-                foreach (var inputEvent in events)
+                foreach (var @event in consumerEvents)
                 {
-                    var isSuccess = await mediator.Send(inputEvent!.ToCommand(), jobContext.CancellationToken);
-                    if (isSuccess)
-                        inboxEventSequence.FirstOrDefault(x => x.EventId == inputEvent.EventId)!.MarkProcessed();
+                    var isSuccess = await mediator.Send(@event!.ToCommand(), jobContext.CancellationToken);
+                    if (isSuccess) inboxEventDictionary[@event.EventId].MarkProcessed();
                 }
                 
-                context.Inbox.UpdateRange(inboxEventSequence);
+                context.Inbox.UpdateRange(inboxEventDictionary.Values);
 
                 await context.SaveChangesAsync();
                 await transaction.CommitAsync();
