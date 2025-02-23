@@ -13,7 +13,7 @@ public class EmailPart : ValueObject
     }
     
     
-    public string Value { get; init; } = null!;
+    public string Value { get; } = null!;
 
     public static EmailPart Create(string input)
     {

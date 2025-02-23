@@ -8,8 +8,8 @@ namespace Infrastructure.Settings;
 
 public class SmtpRetryPolicy(ILogger<SmtpRetryPolicy> logger)
 {
-    public readonly AsyncRetryPolicy<SendResponse> Policy = 
-        Polly.Policy.HandleResult<SendResponse>(x => x.Successful == false)
+    private readonly AsyncRetryPolicy<SendResponse> _policy = 
+        Policy.HandleResult<SendResponse>(x => x.Successful == false)
             .WaitAndRetryAsync(Backoff.DecorrelatedJitterBackoffV2(
                     medianFirstRetryDelay: TimeSpan.FromSeconds(1), 
                     retryCount: 3, 
@@ -18,5 +18,5 @@ public class SmtpRetryPolicy(ILogger<SmtpRetryPolicy> logger)
                     "Retrying sent email after: {time}, reattempt number: {attemptCount}", time, retryCount));
     
     public async Task<SendResponse> ExecuteAsync(Func<Task<SendResponse>> action) => 
-        await Policy.ExecuteAsync(action.Invoke);
+        await _policy.ExecuteAsync(action.Invoke);
 }

@@ -1,9 +1,11 @@
 using Core.Domain.SharedKernel.Exceptions.ArgumentException;
 using Core.Domain.SharedKernel.ValueObjects;
+using JetBrains.Annotations;
 using Xunit;
 
 namespace UnitTests.Core.Domain.SharedKernel.ValueObjects;
 
+[TestSubject(typeof(EmailPart))]
 public class EmailPartShould
 {
     [Fact]

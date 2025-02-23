@@ -22,6 +22,18 @@ namespace Infrastructure.Adapters.Postgres.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Core.Domain.AccountContacts.AccountContacts", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.HasKey("AccountId");
+
+                    b.ToTable("account_contacts", (string)null);
+                });
+
             modelBuilder.Entity("Infrastructure.Adapters.Postgres.Inbox.InboxEvent", b =>
                 {
                     b.Property<Guid>("EventId")
@@ -50,6 +62,51 @@ namespace Infrastructure.Adapters.Postgres.Migrations
                     b.HasKey("EventId");
 
                     b.ToTable("inbox", (string)null);
+                });
+
+            modelBuilder.Entity("Core.Domain.AccountContacts.AccountContacts", b =>
+                {
+                    b.OwnsOne("Core.Domain.SharedKernel.ValueObjects.EmailAddress", "EmailAddress", b1 =>
+                        {
+                            b1.Property<Guid>("AccountContactsAccountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Value")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("email_address");
+
+                            b1.HasKey("AccountContactsAccountId");
+
+                            b1.ToTable("account_contacts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AccountContactsAccountId");
+                        });
+
+                    b.OwnsOne("Core.Domain.SharedKernel.ValueObjects.Phone", "Phone", b1 =>
+                        {
+                            b1.Property<Guid>("AccountContactsAccountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Number")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("phone");
+
+                            b1.HasKey("AccountContactsAccountId");
+
+                            b1.ToTable("account_contacts");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AccountContactsAccountId");
+                        });
+
+                    b.Navigation("EmailAddress")
+                        .IsRequired();
+
+                    b.Navigation("Phone")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

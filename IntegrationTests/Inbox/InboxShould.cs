@@ -1,18 +1,20 @@
 using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
+using JetBrains.Annotations;
 using JsonNet.ContractResolvers;
 using Newtonsoft.Json;
 using Xunit;
 
 namespace IntegrationTests.Inbox;
 
+[TestSubject(typeof(Infrastructure.Adapters.Postgres.Inbox.Inbox))]
 public class InboxShould : IntegrationTestBase
 {
     private Infrastructure.Adapters.Postgres.Inbox.Inbox _inbox = null!;
 
-    private readonly IInputConsumerEvent _event = new ConfirmationTokenCreatedConsumerEvent(
+    private readonly IInputConsumerEvent _event = new PasswordRecoverTokenCreatedConsumerEvent(
         Guid.NewGuid(), 
-        "test@test.com", 
-        "some url");
+        Guid.NewGuid(), 
+        "someurl/");
     
     private readonly JsonSerializerSettings _jsonSerializerSettings = new()
     {

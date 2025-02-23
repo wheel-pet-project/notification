@@ -1,18 +1,20 @@
+using From.IdentityKafkaEvents;
 using Infrastructure.Adapters.Postgres.Inbox;
 using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 using MassTransit;
-using To.NotificationKafkaEvents;
 
 namespace Api.Adapters.Kafka;
 
-public class ConfirmationTokenCreatedConsumer(IInbox inbox) : IConsumer<ConfirmationTokenCreated>
+public class AccountCreatedConsumer(IInbox inbox) : IConsumer<AccountCreated>
 {
-    public async Task Consume(ConsumeContext<ConfirmationTokenCreated> context)
+    public async Task Consume(ConsumeContext<AccountCreated> context)
     {
         var @event = context.Message;
-        var inputConsumerEvent = new ConfirmationTokenCreatedConsumerEvent(
+        var inputConsumerEvent = new AccountCreatedConsumerEvent(
             @event.EventId,
-            @event.EmailAddress,
+            @event.AccountId,
+            @event.Email,
+            @event.Phone,
             @event.ConfirmationUrl);
         
         var isSuccess = await inbox.Save(inputConsumerEvent);

@@ -14,7 +14,7 @@ public class EmailAddress : ValueObject
     }
     
     
-    public string Value { get; init; } = null!;
+    public string Value { get; } = null!;
 
     public static EmailAddress Create(string input)
     {

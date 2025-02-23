@@ -1,13 +1,15 @@
 using System.Net;
 using System.Net.Mail;
 using Api.Adapters.Kafka;
-using Api.Settings;
 using Confluent.Kafka;
-using Core.Application.UseCases.SendConfirmationEmail;
+using Core.Application.UseCases.AddAccountContactsAndSendConfirmationEmail;
 using Core.Domain.Services;
+using Core.Ports.Postgres;
 using Core.Ports.Smtp;
+using From.IdentityKafkaEvents;
 using Infrastructure.Adapters.Postgres;
 using Infrastructure.Adapters.Postgres.Inbox;
+using Infrastructure.Adapters.Postgres.Repositories;
 using Infrastructure.Adapters.Smtp;
 using Infrastructure.Settings;
 using MassTransit;
@@ -17,7 +19,6 @@ using Quartz;
 using Serilog;
 using Serilog.Events;
 using Serilog.Sinks.SystemConsole.Themes;
-using To.NotificationKafkaEvents;
 
 namespace Api;
 
@@ -34,7 +35,8 @@ public static class ServiceCollectionExtensions
                 Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5420"),
                 Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "notification_db",
                 Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
-                Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password"
+                Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
+                BrowsableConnectionString = false
             }
         };
         var dataSource = dataSourceBuilder.Build(); 
@@ -51,7 +53,15 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection RegisterMediatrAndPipelines(this IServiceCollection services)
     {
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(SendConfirmationEmailHandler).Assembly));
+        services.AddMediatR(cfg =>
+            cfg.RegisterServicesFromAssembly(typeof(AddAccountContactsAndSendConfirmationEmailHandler).Assembly));
+        
+        return services;
+    }
+
+    public static IServiceCollection RegisterRepository(this IServiceCollection services)
+    {
+        services.AddTransient<IAccountContactsRepository, AccountContactsRepository>();
         
         return services;
     }
@@ -72,13 +82,13 @@ public static class ServiceCollectionExtensions
             
             x.AddRider(rider =>
             {
-                rider.AddConsumer<ConfirmationTokenCreatedConsumer>();
+                rider.AddConsumer<AccountCreatedConsumer>();
                 rider.AddConsumer<PasswordRecoverTokenCreatedConsumer>();
                 
                 rider.UsingKafka((context, k) =>
                 {
-                    k.Host(Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS"));
-                    k.TopicEndpoint<ConfirmationTokenCreated>("confirmation-token-created-topic", 
+                    k.Host((Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS") ?? "localhost:9092").Split("__"));
+                    k.TopicEndpoint<AccountCreated>("account-created-topic", 
                         "notification-consumer-group-1",
                         e =>
                         {
@@ -90,7 +100,7 @@ public static class ServiceCollectionExtensions
                                 cfg.SetActivationThreshold(1).SetRestartTimeout(TimeSpan.FromMinutes(1))
                                     .SetTripThreshold(0.05).SetTrackingPeriod(TimeSpan.FromMinutes(1)));
                             e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
-                            e.ConfigureConsumer<ConfirmationTokenCreatedConsumer>(context);
+                            e.ConfigureConsumer<AccountCreatedConsumer>(context);
                         });
                     k.TopicEndpoint<PasswordRecoverTokenCreated>("password-recover-token-created-topic", 
                         "notification-consumer-group-1",
@@ -115,16 +125,15 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection RegisterFluentEmailAndSmtpSender(this IServiceCollection services)
     {
-        Console.WriteLine(Environment.GetEnvironmentVariable("SMTP_HOST")!);
-        services.AddFluentEmail(Environment.GetEnvironmentVariable("SMTP_DEFAULT_FROM_ADDRESS"))
+        services.AddFluentEmail(Environment.GetEnvironmentVariable("SMTP_DEFAULT_FROM_ADDRESS") ?? "default@mail.com")
             .AddSmtpSender(new SmtpClient
             {
-                Host = Environment.GetEnvironmentVariable("SMTP_HOST")!,
-                Port = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT")!),
+                Host = Environment.GetEnvironmentVariable("SMTP_HOST") ?? "localhost",
+                Port = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? "2525"),
                 EnableSsl = false,
                 Credentials = new NetworkCredential(
-                    Environment.GetEnvironmentVariable("SMTP_USER"), 
-                    Environment.GetEnvironmentVariable("SMTP_PASSWORD")),
+                    Environment.GetEnvironmentVariable("SMTP_USER") ?? "smtp", 
+                    Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? "password"),
                 DeliveryMethod = SmtpDeliveryMethod.Network
             });
 
@@ -137,7 +146,7 @@ public static class ServiceCollectionExtensions
     { 
         Log.Logger = new LoggerConfiguration()
             .WriteTo.Console(theme: AnsiConsoleTheme.Sixteen)
-            .WriteTo.MongoDBBson(Environment.GetEnvironmentVariable("MONGO_CONNECTION_STRING")!,
+            .WriteTo.MongoDBBson(Environment.GetEnvironmentVariable("MONGO_CONNECTION_STRING") ?? "mongodb://carsharing:password@localhost:27017/notification?authSource=admin",
                 "logs",
                 LogEventLevel.Verbose,
                 50,
@@ -171,16 +180,15 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection RegisterExceptionHandlerMiddleware(this IServiceCollection services)
-    {
-        services.AddTransient<ExceptionHandlerMiddleware>();
-
-        return services;
-    }
+    // public static IServiceCollection RegisterExceptionHandlerMiddleware(this IServiceCollection services)
+    // {
+    //     services.AddTransient<ExceptionHandlerMiddleware>();
+    //
+    //     return services;
+    // }
 
     public static IServiceCollection RegisterRetryPolicies(this IServiceCollection services)
     {
-        services.AddTransient<PostgresRetryPolicy>();
         services.AddTransient<SmtpRetryPolicy>();
         
         return services;

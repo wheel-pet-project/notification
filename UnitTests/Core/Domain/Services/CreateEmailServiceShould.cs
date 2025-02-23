@@ -1,10 +1,12 @@
 using Core.Domain.Services;
 using Core.Domain.SharedKernel.Exceptions.ArgumentException;
 using Core.Domain.SharedKernel.ValueObjects;
+using JetBrains.Annotations;
 using Xunit;
 
 namespace UnitTests.Core.Domain.Services;
 
+[TestSubject(typeof(CreateEmailService))]
 public class CreateEmailServiceShould
 {
     [Fact]

@@ -6,20 +6,19 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         var services = builder.Services;
-        var configuration = builder.Configuration;
         
         // Extensions
         services
             .RegisterDomainServices()
             .RegisterPostgresDataContext()
+            .RegisterRepository()
             .RegisterMediatrAndPipelines()
             .RegisterInbox()
             .RegisterInboxBackgroundJob()
             .RegisterMassTransit()
             .RegisterFluentEmailAndSmtpSender()
             .RegisterSerilog()
-            .RegisterRetryPolicies()
-            .RegisterExceptionHandlerMiddleware();
+            .RegisterRetryPolicies();
         
         var app = builder.Build();
 

@@ -1,7 +1,9 @@
 using Infrastructure.Adapters.Postgres.Inbox;
 using Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
+using JetBrains.Annotations;
 using JsonNet.ContractResolvers;
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Moq;
 using Newtonsoft.Json;
 using Quartz;
@@ -9,14 +11,13 @@ using Xunit;
 
 namespace IntegrationTests.Inbox;
 
+[TestSubject(typeof(InboxBackgroundJob))]
 public class InboxBackgroundJobShould : IntegrationTestBase
 {
-    private Infrastructure.Adapters.Postgres.Inbox.Inbox _inbox = null!;
-
-    private readonly IInputConsumerEvent _event = new ConfirmationTokenCreatedConsumerEvent(
+    private readonly IInputConsumerEvent _event = new PasswordRecoverTokenCreatedConsumerEvent(
         Guid.NewGuid(), 
-        "test@test.com", 
-        "some url");
+        Guid.NewGuid(), 
+        "someurl/");
     
     private readonly JsonSerializerSettings _jsonSerializerSettings = new()
     {
@@ -28,10 +29,11 @@ public class InboxBackgroundJobShould : IntegrationTestBase
     public async Task MarkProcessedEvents()
     {
         // Arrange
-        _inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
-        await _inbox.Save(_event);
+        var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
+        await inbox.Save(_event);
         var mediatorMock = new Mock<IMediator>();
-        var job = new InboxBackgroundJob(Context, mediatorMock.Object);
+        var loggerMock = new Mock<ILogger<InboxBackgroundJob>>();
+        var job = new InboxBackgroundJob(Context, mediatorMock.Object, loggerMock.Object);
 
         // Act
         await job.Execute(new Mock<IJobExecutionContext>().Object);
@@ -48,10 +50,11 @@ public class InboxBackgroundJobShould : IntegrationTestBase
     public async Task ReadAndMediatorSendCommandOneTimes()
     {
         // Arrange
-        _inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
-        await _inbox.Save(_event);
+        var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
+        await inbox.Save(_event);
         var mediatorMock = new Mock<IMediator>();
-        var job = new InboxBackgroundJob(Context, mediatorMock.Object);
+        var loggerMock = new Mock<ILogger<InboxBackgroundJob>>();
+        var job = new InboxBackgroundJob(Context, mediatorMock.Object, loggerMock.Object);
 
         // Act
         await job.Execute(new Mock<IJobExecutionContext>().Object);

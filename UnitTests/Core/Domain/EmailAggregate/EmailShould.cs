@@ -1,10 +1,12 @@
 using Core.Domain.EmailAggregate;
 using Core.Domain.SharedKernel.Exceptions.ArgumentException;
 using Core.Domain.SharedKernel.ValueObjects;
+using JetBrains.Annotations;
 using Xunit;
 
 namespace UnitTests.Core.Domain.EmailAggregate;
 
+[TestSubject(typeof(Email))]
 public class EmailShould
 {
     [Fact]
