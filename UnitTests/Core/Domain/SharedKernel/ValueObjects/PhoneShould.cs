@@ -31,7 +31,10 @@ public class PhoneShould
         // Arrange
 
         // Act
-        void Act() => Phone.Create(invalidInput!);
+        void Act()
+        {
+            Phone.Create(invalidInput!);
+        }
 
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);
@@ -61,7 +64,10 @@ public class PhoneShould
         // Arrange
 
         // Act
-        void Act() => Phone.Create(invalidInput!);
+        void Act()
+        {
+            Phone.Create(invalidInput!);
+        }
 
         // Assert
         Assert.Throws<ValueIsInvalidException>(Act);

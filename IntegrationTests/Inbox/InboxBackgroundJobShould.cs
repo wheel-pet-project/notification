@@ -15,16 +15,16 @@ namespace IntegrationTests.Inbox;
 public class InboxBackgroundJobShould : IntegrationTestBase
 {
     private readonly IInputConsumerEvent _event = new PasswordRecoverTokenCreatedConsumerEvent(
-        Guid.NewGuid(), 
-        Guid.NewGuid(), 
+        Guid.NewGuid(),
+        Guid.NewGuid(),
         "someurl/");
-    
+
     private readonly JsonSerializerSettings _jsonSerializerSettings = new()
     {
         TypeNameHandling = TypeNameHandling.All,
         ContractResolver = new PrivateSetterContractResolver()
     };
-    
+
     [Fact]
     public async Task MarkProcessedEvents()
     {

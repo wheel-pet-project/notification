@@ -12,6 +12,9 @@ public class PasswordRecoverTokenCreatedConsumerEvent(
     public Guid EventId { get; init; } = eventId;
     public Guid AccountId { get; init; } = accountId;
     public string RecoveryUrl { get; init; } = recoveryUrl;
-    
-    public IRequest<bool> ToCommand() => new SendPasswordRecoveryEmailCommand(AccountId, RecoveryUrl);
+
+    public IRequest<bool> ToCommand()
+    {
+        return new SendPasswordRecoveryEmailCommand(AccountId, RecoveryUrl);
+    }
 }

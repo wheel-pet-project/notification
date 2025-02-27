@@ -6,7 +6,7 @@ namespace Infrastructure.Adapters.Postgres.Inbox;
 public class Inbox(DataContext context) : IInbox
 {
     private readonly JsonSerializerSettings _jsonSettings = new() { TypeNameHandling = TypeNameHandling.All };
-    
+
     public async Task<bool> Save(IInputConsumerEvent inputConsumerEvent)
     {
         var inboxEvent = new InboxEvent
@@ -21,7 +21,7 @@ public class Inbox(DataContext context) : IInbox
         try
         {
             await context.Inbox.AddAsync(inboxEvent);
-            
+
             await context.SaveChangesAsync();
             await transaction.CommitAsync();
             return true;

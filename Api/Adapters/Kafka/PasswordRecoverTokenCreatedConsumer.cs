@@ -11,7 +11,7 @@ public class PasswordRecoverTokenCreatedConsumer(IInbox inbox) : IConsumer<Passw
     {
         var @event = context.Message;
         var inputConsumerEvent = new PasswordRecoverTokenCreatedConsumerEvent(
-            @event.EventId, 
+            @event.EventId,
             @event.AccountId,
             @event.RecoveryUrl);
 

@@ -16,10 +16,10 @@ public class SendPasswordRecoveryEmailHandler(
     {
         var accountContacts = await accountContactsRepository.GetByAccountId(command.AccountId);
         if (accountContacts == null)
-            throw new DataConsistencyViolationException($"Contacts not found for account id {command.AccountId}"); 
-        
+            throw new DataConsistencyViolationException($"Contacts not found for account id {command.AccountId}");
+
         var email = createEmailService.CreateRecoverPasswordEmail(command.RecoveryUrl, accountContacts.EmailAddress);
-        
+
         return await smtpSender.SendEmail(email);
     }
 }

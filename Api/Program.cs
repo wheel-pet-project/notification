@@ -6,7 +6,7 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         var services = builder.Services;
-        
+
         // Extensions
         services
             .RegisterDomainServices()
@@ -19,11 +19,11 @@ public class Program
             .RegisterFluentEmailAndSmtpSender()
             .RegisterSerilog()
             .RegisterRetryPolicies();
-        
+
         var app = builder.Build();
 
         app.UseMiddleware<ExceptionHandlerMiddleware>();
-        
+
         app.Run();
     }
 }

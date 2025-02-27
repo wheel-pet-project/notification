@@ -29,7 +29,10 @@ public class EmailAddressShould
         // Arrange
 
         // Act
-        void Act() => EmailAddress.Create(input);
+        void Act()
+        {
+            EmailAddress.Create(input);
+        }
 
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);
@@ -44,7 +47,7 @@ public class EmailAddressShould
 
         // Act
         var email = EmailAddress.Create(input);
-        
+
         // Assert
         Assert.Equal(expected, email.Value);
     }
@@ -57,8 +60,11 @@ public class EmailAddressShould
         input += "@mail.com";
 
         // Act
-        void Act() => EmailAddress.Create(input);
-        
+        void Act()
+        {
+            EmailAddress.Create(input);
+        }
+
         // Assert
         Assert.Throws<ValueOutOfRangeException>(Act);
     }
@@ -73,8 +79,11 @@ public class EmailAddressShould
         // Arrange
 
         // Act
-        void Act() => EmailAddress.Create(input);
-        
+        void Act()
+        {
+            EmailAddress.Create(input);
+        }
+
         // Assert
         Assert.Throws<ValueIsInvalidException>(Act);
     }

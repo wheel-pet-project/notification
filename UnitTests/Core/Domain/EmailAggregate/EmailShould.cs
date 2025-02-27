@@ -32,17 +32,22 @@ public class EmailShould
     [InlineData(null, "subject", "body")]
     [InlineData("test@test.com", null, "body")]
     [InlineData("test@test.com", "subject", null)]
-    public void ThrowValueIsRequiredExceptionIfAnyRequiredPartIsNull(string? toAddress = null, string? subject = null, 
+    public void ThrowValueIsRequiredExceptionIfAnyRequiredPartIsNull(
+        string? toAddress = null,
+        string? subject = null,
         string? body = null)
     {
         // Arrange
         var to = toAddress == null ? null : EmailAddress.Create(toAddress);
         var subj = subject == null ? null : EmailPart.Create(subject);
         var bd = body == null ? null : EmailPart.Create(body);
-        
+
         // Act
-        void Act() => Email.Create(to, subj, bd);
-        
+        void Act()
+        {
+            Email.Create(to, subj, bd);
+        }
+
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);
     }

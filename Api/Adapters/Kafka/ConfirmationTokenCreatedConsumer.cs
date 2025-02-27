@@ -16,7 +16,7 @@ public class AccountCreatedConsumer(IInbox inbox) : IConsumer<AccountCreated>
             @event.Email,
             @event.Phone,
             @event.ConfirmationUrl);
-        
+
         var isSuccess = await inbox.Save(inputConsumerEvent);
         if (isSuccess is false)
             throw new ConsumerCanceledException("Could not save event in inbox");

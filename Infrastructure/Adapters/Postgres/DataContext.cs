@@ -14,7 +14,6 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
     {
         modelBuilder.ApplyConfiguration(new AccountContactsConfiguration());
         modelBuilder.ApplyConfiguration(new InboxConfiguration());
-        
     }
 }
 
@@ -25,18 +24,12 @@ public class AccountContactsConfiguration : IEntityTypeConfiguration<AccountCont
         builder.ToTable("account_contacts");
 
         builder.HasKey(x => x.AccountId);
-        
+
         builder.Property(x => x.AccountId).HasColumnName("account_id").IsRequired();
 
-        builder.OwnsOne(x => x.EmailAddress, cfg =>
-        {
-            cfg.Property(x => x.Value).HasColumnName("email_address");
-        });
+        builder.OwnsOne(x => x.EmailAddress, cfg => { cfg.Property(x => x.Value).HasColumnName("email_address"); });
 
-        builder.OwnsOne(x => x.Phone, cfg =>
-        {
-            cfg.Property(x => x.Number).HasColumnName("phone");
-        });
+        builder.OwnsOne(x => x.Phone, cfg => { cfg.Property(x => x.Number).HasColumnName("phone"); });
     }
 }
 

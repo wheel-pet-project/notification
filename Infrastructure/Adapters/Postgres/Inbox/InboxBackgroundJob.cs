@@ -12,7 +12,7 @@ namespace Infrastructure.Adapters.Postgres.Inbox;
 public class InboxBackgroundJob(
     DataContext context,
     IMediator mediator,
-    ILogger<InboxBackgroundJob> logger) 
+    ILogger<InboxBackgroundJob> logger)
     : IJob
 {
     private readonly JsonSerializerSettings _jsonSerializerSettings = new()
@@ -20,7 +20,7 @@ public class InboxBackgroundJob(
         ContractResolver = new PrivateSetterAndCtorContractResolver(),
         TypeNameHandling = TypeNameHandling.All
     };
-    
+
     public async Task Execute(IJobExecutionContext jobContext)
     {
         var inboxEventDictionary = await context.Inbox
@@ -28,13 +28,14 @@ public class InboxBackgroundJob(
             .OrderBy(x => x.OccurredOnUtc)
             .Take(50)
             .ToDictionaryAsync(x => x.EventId);
-        
-        
+
+
         if (inboxEventDictionary.Count > 0)
         {
             var consumerEvents = inboxEventDictionary.Values.Select(e =>
-                JsonConvert.DeserializeObject<IInputConsumerEvent>(e.Content, _jsonSerializerSettings)).ToList();
-            
+                    JsonConvert.DeserializeObject<IInputConsumerEvent>(e.Content, _jsonSerializerSettings))
+                .ToList();
+
             await using var transaction = await context.Database.BeginTransactionAsync();
             try
             {
@@ -43,7 +44,7 @@ public class InboxBackgroundJob(
                     var isSuccess = await mediator.Send(@event!.ToCommand(), jobContext.CancellationToken);
                     if (isSuccess) inboxEventDictionary[@event.EventId].MarkProcessed();
                 }
-                
+
                 context.Inbox.UpdateRange(inboxEventDictionary.Values);
 
                 await context.SaveChangesAsync();
@@ -51,7 +52,6 @@ public class InboxBackgroundJob(
             }
             catch (Exception e)
             {
-                
                 logger.LogError("Failed of processing inbox events and save updates, exception: {e}", e);
                 await transaction.RollbackAsync();
             }

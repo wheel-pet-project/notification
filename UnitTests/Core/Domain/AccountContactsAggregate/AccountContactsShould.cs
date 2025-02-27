@@ -35,7 +35,10 @@ public class AccountContactsShould
         var phone = Phone.Create("+79008006030");
 
         // Act
-        void Act() => AccountContacts.Create(invalidAccountId, emailAddress, phone);
+        void Act()
+        {
+            AccountContacts.Create(invalidAccountId, emailAddress, phone);
+        }
 
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);
@@ -50,7 +53,10 @@ public class AccountContactsShould
         var phone = Phone.Create("+79008006030");
 
         // Act
-        void Act() => AccountContacts.Create(accountId, invalidEmail, phone);
+        void Act()
+        {
+            AccountContacts.Create(accountId, invalidEmail, phone);
+        }
 
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);
@@ -65,7 +71,10 @@ public class AccountContactsShould
         Phone invalidPhone = null!;
 
         // Act
-        void Act() => AccountContacts.Create(accountId, emailAddress, invalidPhone);
+        void Act()
+        {
+            AccountContacts.Create(accountId, emailAddress, invalidPhone);
+        }
 
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);

@@ -8,7 +8,7 @@ public class AccountCreatedConsumerEvent(
     Guid accountId,
     string email,
     string phone,
-    string confirmationUrl) 
+    string confirmationUrl)
     : IInputConsumerEvent
 {
     public Guid EventId { get; init; } = eventId;
@@ -16,7 +16,10 @@ public class AccountCreatedConsumerEvent(
     public string Email { get; init; } = email;
     public string Phone { get; init; } = phone;
     public string ConfirmationUrl { get; init; } = confirmationUrl;
-    
-    public IRequest<bool> ToCommand() => new AddAccountContactsAndSendConfirmationEmailCommand(AccountId, Email, 
-        Phone, ConfirmationUrl);
+
+    public IRequest<bool> ToCommand()
+    {
+        return new AddAccountContactsAndSendConfirmationEmailCommand(AccountId, Email,
+            Phone, ConfirmationUrl);
+    }
 }

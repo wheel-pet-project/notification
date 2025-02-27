@@ -16,7 +16,7 @@ public class IntegrationTestBase : IAsyncLifetime
         .Build();
 
     protected DataContext Context = null!;
-        
+
 
     public async ValueTask InitializeAsync()
     {
@@ -25,10 +25,12 @@ public class IntegrationTestBase : IAsyncLifetime
         var options = new DbContextOptionsBuilder<DataContext>().UseNpgsql(_postgreSqlContainer.GetConnectionString(),
             npgsqlOptions => npgsqlOptions.MigrationsAssembly(typeof(DataContext).Assembly));
         Context = new DataContext(options.Options);
-        
+
         await Context.Database.MigrateAsync();
     }
 
-    public async ValueTask DisposeAsync() => 
+    public async ValueTask DisposeAsync()
+    {
         await _postgreSqlContainer.DisposeAsync();
+    }
 }

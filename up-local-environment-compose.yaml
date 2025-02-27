@@ -1,6 +1,6 @@
 ﻿services:
   
-# Database  
+  # Database  
   c-notification-db:
     container_name: c-notification-db
     image: postgres:latest
@@ -12,16 +12,16 @@
     ports:
       - "5420:5420"
   
-# SMTP
+  # SMTP
   smtp:
     container_name: smtp
     image: rnwood/smtp4dev:3.7.0-ci20240913108
     restart: on-failure
-    ports: 
+    ports:
       - "2525:25"
       - "4000:80"
   
-# Kafka
+  # Kafka
   zookeeper:
     image: bitnami/zookeeper:latest
     container_name: zookeeper

@@ -12,16 +12,16 @@ public class InboxShould : IntegrationTestBase
     private Infrastructure.Adapters.Postgres.Inbox.Inbox _inbox = null!;
 
     private readonly IInputConsumerEvent _event = new PasswordRecoverTokenCreatedConsumerEvent(
-        Guid.NewGuid(), 
-        Guid.NewGuid(), 
+        Guid.NewGuid(),
+        Guid.NewGuid(),
         "someurl/");
-    
+
     private readonly JsonSerializerSettings _jsonSerializerSettings = new()
     {
         TypeNameHandling = TypeNameHandling.All,
         ContractResolver = new PrivateSetterContractResolver()
     };
-    
+
     [Fact]
     public async Task SaveEvents()
     {
@@ -33,7 +33,8 @@ public class InboxShould : IntegrationTestBase
 
         // Assert
         var existsEvents = Context.Inbox.Take(1).ToList();
-        var actualEvent  = JsonConvert.DeserializeObject<IInputConsumerEvent>(existsEvents.First().Content, _jsonSerializerSettings);
+        var actualEvent =
+            JsonConvert.DeserializeObject<IInputConsumerEvent>(existsEvents.First().Content, _jsonSerializerSettings);
         Assert.NotNull(actualEvent);
         Assert.Equivalent(_event, actualEvent);
     }

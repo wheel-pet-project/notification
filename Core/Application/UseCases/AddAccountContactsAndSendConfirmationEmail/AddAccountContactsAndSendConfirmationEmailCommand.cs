@@ -6,5 +6,5 @@ public record AddAccountContactsAndSendConfirmationEmailCommand(
     Guid AccountId,
     string Email,
     string Phone,
-    string ConfirmationUrl) 
+    string ConfirmationUrl)
     : IRequest<bool>;

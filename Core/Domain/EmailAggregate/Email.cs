@@ -6,7 +6,9 @@ namespace Core.Domain.EmailAggregate;
 
 public sealed class Email : Entity<Guid>
 {
-    private Email(){}
+    private Email()
+    {
+    }
 
     private Email(EmailAddress toAddress, EmailPart subject, EmailPart body, EmailPart? html) : this()
     {
@@ -16,8 +18,8 @@ public sealed class Email : Entity<Guid>
         Body = body;
         Html = html;
     }
-    
-    
+
+
     public EmailAddress ToAddress { get; private set; } = null!;
 
     public EmailPart Subject { get; private set; } = null!;
@@ -25,7 +27,7 @@ public sealed class Email : Entity<Guid>
     public EmailPart Body { get; private set; } = null!;
 
     public EmailPart? Html { get; private set; }
-    
+
     public static Email Create(EmailAddress toAddress, EmailPart subject, EmailPart body, EmailPart? html = null)
     {
         if (toAddress == null) throw new ValueIsRequiredException("To address for email is required");

@@ -37,7 +37,10 @@ public class CreateEmailServiceShould
         var email = EmailAddress.Create("test@test.com");
 
         // Act
-        void Act() => service.CreateConfirmationEmail(confirmationUrl, email);
+        void Act()
+        {
+            service.CreateConfirmationEmail(confirmationUrl, email);
+        }
 
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);
@@ -59,7 +62,7 @@ public class CreateEmailServiceShould
         Assert.NotEqual(string.Empty, recoverEmail.Subject.Value);
         Assert.Contains(url, recoverEmail.Body.Value);
     }
-    
+
     [Theory]
     [InlineData("")]
     [InlineData(null)]
@@ -71,7 +74,10 @@ public class CreateEmailServiceShould
         var email = EmailAddress.Create("test@test.com");
 
         // Act
-        void Act() => service.CreateRecoverPasswordEmail(recoverUrl, email);
+        void Act()
+        {
+            service.CreateRecoverPasswordEmail(recoverUrl, email);
+        }
 
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);

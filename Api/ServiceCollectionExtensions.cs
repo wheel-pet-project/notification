@@ -39,15 +39,15 @@ public static class ServiceCollectionExtensions
                 BrowsableConnectionString = false
             }
         };
-        var dataSource = dataSourceBuilder.Build(); 
-        
+        var dataSource = dataSourceBuilder.Build();
+
         services.AddDbContext<DataContext>(optionsBuilder =>
         {
             optionsBuilder.UseNpgsql(dataSource,
                 npgsqlOptions => npgsqlOptions.MigrationsAssembly(typeof(DataContext).Assembly));
             optionsBuilder.EnableSensitiveDataLogging();
         });
-        
+
         return services;
     }
 
@@ -55,21 +55,21 @@ public static class ServiceCollectionExtensions
     {
         services.AddMediatR(cfg =>
             cfg.RegisterServicesFromAssembly(typeof(AddAccountContactsAndSendConfirmationEmailHandler).Assembly));
-        
+
         return services;
     }
 
     public static IServiceCollection RegisterRepository(this IServiceCollection services)
     {
         services.AddTransient<IAccountContactsRepository, AccountContactsRepository>();
-        
+
         return services;
     }
 
     public static IServiceCollection RegisterDomainServices(this IServiceCollection services)
     {
         services.AddTransient<ICreateEmailService, CreateEmailService>();
-        
+
         return services;
     }
 
@@ -78,18 +78,18 @@ public static class ServiceCollectionExtensions
         services.AddMassTransit(x =>
         {
             x.UsingInMemory();
-            
-            
+
+
             x.AddRider(rider =>
             {
                 rider.AddConsumer<AccountCreatedConsumer>();
                 rider.AddConsumer<PasswordRecoverTokenCreatedConsumer>();
-                
+
                 rider.UsingKafka((context, k) =>
                 {
                     k.Host((Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS") ?? "localhost:9092").Split("__"));
-                    k.TopicEndpoint<AccountCreated>("account-created-topic", 
-                        "notification-consumer-group-1",
+                    k.TopicEndpoint<AccountCreated>("account-created-topic",
+                        "notification-consumer-group",
                         e =>
                         {
                             e.EnableAutoOffsetStore = false;
@@ -97,13 +97,15 @@ public static class ServiceCollectionExtensions
                             e.AutoOffsetReset = AutoOffsetReset.Earliest;
                             e.CreateIfMissing();
                             e.UseKillSwitch(cfg =>
-                                cfg.SetActivationThreshold(1).SetRestartTimeout(TimeSpan.FromMinutes(1))
-                                    .SetTripThreshold(0.05).SetTrackingPeriod(TimeSpan.FromMinutes(1)));
+                                cfg.SetActivationThreshold(1)
+                                    .SetRestartTimeout(TimeSpan.FromMinutes(1))
+                                    .SetTripThreshold(0.05)
+                                    .SetTrackingPeriod(TimeSpan.FromMinutes(1)));
                             e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
                             e.ConfigureConsumer<AccountCreatedConsumer>(context);
                         });
-                    k.TopicEndpoint<PasswordRecoverTokenCreated>("password-recover-token-created-topic", 
-                        "notification-consumer-group-1",
+                    k.TopicEndpoint<PasswordRecoverTokenCreated>("password-recover-token-created-topic",
+                        "notification-consumer-group",
                         e =>
                         {
                             e.EnableAutoOffsetStore = false;
@@ -111,8 +113,10 @@ public static class ServiceCollectionExtensions
                             e.AutoOffsetReset = AutoOffsetReset.Earliest;
                             e.CreateIfMissing();
                             e.UseKillSwitch(cfg =>
-                                cfg.SetActivationThreshold(1).SetRestartTimeout(TimeSpan.FromMinutes(1))
-                                    .SetTripThreshold(0.05).SetTrackingPeriod(TimeSpan.FromMinutes(1)));
+                                cfg.SetActivationThreshold(1)
+                                    .SetRestartTimeout(TimeSpan.FromMinutes(1))
+                                    .SetTripThreshold(0.05)
+                                    .SetTrackingPeriod(TimeSpan.FromMinutes(1)));
                             e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
                             e.ConfigureConsumer<PasswordRecoverTokenCreatedConsumer>(context);
                         });
@@ -132,21 +136,22 @@ public static class ServiceCollectionExtensions
                 Port = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? "2525"),
                 EnableSsl = false,
                 Credentials = new NetworkCredential(
-                    Environment.GetEnvironmentVariable("SMTP_USER") ?? "smtp", 
+                    Environment.GetEnvironmentVariable("SMTP_USER") ?? "smtp",
                     Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? "password"),
                 DeliveryMethod = SmtpDeliveryMethod.Network
             });
 
         services.AddTransient<ISmtpSender, SmtpSender>();
-        
+
         return services;
     }
 
     public static IServiceCollection RegisterSerilog(this IServiceCollection services)
-    { 
+    {
         Log.Logger = new LoggerConfiguration()
             .WriteTo.Console(theme: AnsiConsoleTheme.Sixteen)
-            .WriteTo.MongoDBBson(Environment.GetEnvironmentVariable("MONGO_CONNECTION_STRING") ?? "mongodb://carsharing:password@localhost:27017/notification?authSource=admin",
+            .WriteTo.MongoDBBson(Environment.GetEnvironmentVariable("MONGO_CONNECTION_STRING")
+                                 ?? "mongodb://carsharing:password@localhost:27017/notification?authSource=admin",
                 "logs",
                 LogEventLevel.Verbose,
                 50,
@@ -160,7 +165,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection RegisterInbox(this IServiceCollection services)
     {
         services.AddTransient<IInbox, Inbox>();
-        
+
         return services;
     }
 
@@ -176,21 +181,14 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddQuartzHostedService(options => options.WaitForJobsToComplete = true);
-        
+
         return services;
     }
-
-    // public static IServiceCollection RegisterExceptionHandlerMiddleware(this IServiceCollection services)
-    // {
-    //     services.AddTransient<ExceptionHandlerMiddleware>();
-    //
-    //     return services;
-    // }
 
     public static IServiceCollection RegisterRetryPolicies(this IServiceCollection services)
     {
         services.AddTransient<SmtpRetryPolicy>();
-        
+
         return services;
     }
 }

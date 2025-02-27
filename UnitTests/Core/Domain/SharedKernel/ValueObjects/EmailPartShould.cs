@@ -29,8 +29,11 @@ public class EmailPartShould
         // Arrange
 
         // Act
-        void Act() => EmailPart.Create(input);
-        
+        void Act()
+        {
+            EmailPart.Create(input);
+        }
+
         // Assert
         Assert.Throws<ValueIsRequiredException>(Act);
     }
@@ -56,8 +59,11 @@ public class EmailPartShould
         var input = new string('*', 301);
 
         // Act
-        void Act() => EmailPart.Create(input);
-        
+        void Act()
+        {
+            EmailPart.Create(input);
+        }
+
         // Assert
         Assert.Throws<ValueOutOfRangeException>(Act);
     }

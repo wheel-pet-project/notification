@@ -11,7 +11,7 @@ public class SmtpSender(
 {
     public async Task<bool> SendEmail(Email email)
     {
-        var response = await retryPolicy.ExecuteAsync(() => 
+        var response = await retryPolicy.ExecuteAsync(() =>
             fluentEmail
                 .To(email.ToAddress.Value)
                 .Subject(email.Subject.Value)

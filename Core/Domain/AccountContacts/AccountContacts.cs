@@ -5,7 +5,9 @@ namespace Core.Domain.AccountContacts;
 
 public class AccountContacts
 {
-    private AccountContacts(){}
+    private AccountContacts()
+    {
+    }
 
     private AccountContacts(Guid accountId, EmailAddress emailAddress, Phone phone)
     {
@@ -13,8 +15,8 @@ public class AccountContacts
         EmailAddress = emailAddress;
         Phone = phone;
     }
-    
-    
+
+
     public Guid AccountId { get; private set; }
     public EmailAddress EmailAddress { get; private set; }
     public Phone Phone { get; private set; }

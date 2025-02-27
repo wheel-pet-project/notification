@@ -12,7 +12,7 @@ public class AccountContactsRepositoryShould : IntegrationTestBase
 {
     private readonly AccountContacts _accountContacts = AccountContacts.Create(Guid.NewGuid(),
         EmailAddress.Create("test@test.com"), Phone.Create("+79402453622"));
-    
+
     [Fact]
     public async Task AddAccountContact()
     {
@@ -37,9 +37,9 @@ public class AccountContactsRepositoryShould : IntegrationTestBase
         var repositoryBuilder = new RepositoryBuilder();
         repositoryBuilder.ConfigureContext(Context);
         var repository = repositoryBuilder.Build();
-        
+
         await repository.Add(_accountContacts);
-        
+
         // Act
         var actual = await repository.GetByAccountId(_accountContacts.AccountId);
 
@@ -51,9 +51,15 @@ public class AccountContactsRepositoryShould : IntegrationTestBase
     private class RepositoryBuilder
     {
         private DataContext _context = null!;
-        
-        public AccountContactsRepository Build() => new(_context);
-        
-        public void ConfigureContext(DataContext context) => _context = context;
+
+        public AccountContactsRepository Build()
+        {
+            return new AccountContactsRepository(_context);
+        }
+
+        public void ConfigureContext(DataContext context)
+        {
+            _context = context;
+        }
     }
 }
