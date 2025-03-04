@@ -7,10 +7,12 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         var services = builder.Services;
 
+        services.AddGrpc();
+        
         // Extensions
         services
             .RegisterDomainServices()
-            .RegisterPostgresDataContext()
+            .RegisterPostgresContextAndDataSource()
             .RegisterRepository()
             .RegisterMediatrAndPipelines()
             .RegisterInbox()
@@ -18,11 +20,12 @@ public class Program
             .RegisterMassTransit()
             .RegisterFluentEmailAndSmtpSender()
             .RegisterSerilog()
-            .RegisterRetryPolicies();
+            .RegisterRetryPolicies()
+            .RegisterHealthCheckV1();
 
         var app = builder.Build();
 
-        app.UseMiddleware<ExceptionHandlerMiddleware>();
+        app.MapGrpcHealthChecksService();
 
         app.Run();
     }

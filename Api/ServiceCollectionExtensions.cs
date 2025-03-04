@@ -24,22 +24,29 @@ namespace Api;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection RegisterPostgresDataContext(this IServiceCollection services)
+    public static IServiceCollection RegisterPostgresContextAndDataSource(this IServiceCollection services)
     {
-        var dataSourceBuilder = new NpgsqlDataSourceBuilder
+        services.AddScoped<NpgsqlDataSource>(_ =>
         {
-            ConnectionStringBuilder =
+            var dataSourceBuilder = new NpgsqlDataSourceBuilder
             {
-                ApplicationName = "Notification#" + Environment.MachineName,
-                Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
-                Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5420"),
-                Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "notification_db",
-                Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
-                Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
-                BrowsableConnectionString = false
-            }
-        };
-        var dataSource = dataSourceBuilder.Build();
+                ConnectionStringBuilder =
+                {
+                    ApplicationName = "Vehicle_fleet#" + Environment.MachineName,
+                    Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
+                    Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5440"),
+                    Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "vehiclefleet_db",
+                    Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
+                    Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
+                    BrowsableConnectionString = false
+                }
+            };
+
+            return dataSourceBuilder.Build();
+        });
+
+        var serviceProvider = services.BuildServiceProvider();
+        var dataSource = serviceProvider.GetRequiredService<NpgsqlDataSource>();
 
         services.AddDbContext<DataContext>(optionsBuilder =>
         {
@@ -188,6 +195,34 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection RegisterRetryPolicies(this IServiceCollection services)
     {
         services.AddTransient<SmtpRetryPolicy>();
+
+        return services;
+    }
+    
+    public static IServiceCollection RegisterHealthCheckV1(this IServiceCollection services)
+    {
+        var getConnectionString = () =>
+        {
+            var connectionBuilder = new NpgsqlConnectionStringBuilder
+            {
+                ApplicationName = "Vehicle_fleet#" + Environment.MachineName,
+                Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
+                Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5440"),
+                Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "vehiclefleet_db",
+                Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
+                Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
+                BrowsableConnectionString = false
+            };
+
+            return connectionBuilder.ConnectionString;
+        };
+
+        services.AddGrpcHealthChecks()
+            .AddNpgSql(getConnectionString(), timeout: TimeSpan.FromSeconds(10))
+            .AddKafka(cfg =>
+                    cfg.BootstrapServers = (Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS")
+                                            ?? "localhost:9092").Split("__")[0],
+                timeout: TimeSpan.FromSeconds(10));
 
         return services;
     }

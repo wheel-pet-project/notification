@@ -28,7 +28,6 @@ public class Inbox(DataContext context) : IInbox
         }
         catch
         {
-            await transaction.RollbackAsync();
             return false;
         }
     }

@@ -32,8 +32,9 @@ public class InboxBackgroundJobShould : IntegrationTestBase
         var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
         await inbox.Save(_event);
         var mediatorMock = new Mock<IMediator>();
+        mediatorMock.Setup(x => x.Send(It.IsAny<IRequest<bool>>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var loggerMock = new Mock<ILogger<InboxBackgroundJob>>();
-        var job = new InboxBackgroundJob(Context, mediatorMock.Object, loggerMock.Object);
+        var job = new InboxBackgroundJob(DataSource, mediatorMock.Object, loggerMock.Object);
 
         // Act
         await job.Execute(new Mock<IJobExecutionContext>().Object);
@@ -53,8 +54,9 @@ public class InboxBackgroundJobShould : IntegrationTestBase
         var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
         await inbox.Save(_event);
         var mediatorMock = new Mock<IMediator>();
+        mediatorMock.Setup(x => x.Send(It.IsAny<IRequest<bool>>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
         var loggerMock = new Mock<ILogger<InboxBackgroundJob>>();
-        var job = new InboxBackgroundJob(Context, mediatorMock.Object, loggerMock.Object);
+        var job = new InboxBackgroundJob(DataSource, mediatorMock.Object, loggerMock.Object);
 
         // Act
         await job.Execute(new Mock<IJobExecutionContext>().Object);
