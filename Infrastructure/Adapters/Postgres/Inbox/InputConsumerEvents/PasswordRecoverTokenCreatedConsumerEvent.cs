@@ -9,9 +9,9 @@ public class PasswordRecoverTokenCreatedConsumerEvent(
     string recoveryUrl)
     : IInputConsumerEvent
 {
-    public Guid EventId { get; init; } = eventId;
-    public Guid AccountId { get; init; } = accountId;
-    public string RecoveryUrl { get; init; } = recoveryUrl;
+    public Guid EventId { get; } = eventId;
+    public Guid AccountId { get; } = accountId;
+    public string RecoveryUrl { get; } = recoveryUrl;
 
     public IRequest<bool> ToCommand()
     {

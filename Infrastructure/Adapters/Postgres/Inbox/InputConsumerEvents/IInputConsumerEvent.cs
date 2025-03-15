@@ -4,7 +4,7 @@ namespace Infrastructure.Adapters.Postgres.Inbox.InputConsumerEvents;
 
 public interface IInputConsumerEvent
 {
-    public Guid EventId { get; init; }
+    public Guid EventId { get; }
 
     IRequest<bool> ToCommand();
 }

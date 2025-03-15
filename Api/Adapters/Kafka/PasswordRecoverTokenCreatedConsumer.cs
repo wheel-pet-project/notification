@@ -15,9 +15,8 @@ public class PasswordRecoverTokenCreatedConsumer(IInbox inbox) : IConsumer<Passw
             @event.AccountId,
             @event.RecoveryUrl);
 
-        var isSuccess = await inbox.Save(inputConsumerEvent);
-        if (isSuccess is false)
-            throw new ConsumerCanceledException("Could not save event in inbox");
+        var isSaved = await inbox.Save(inputConsumerEvent);
+        if (isSaved is false) throw new ConsumerCanceledException("Could not save event in inbox");
 
         await context.ConsumeCompleted;
     }

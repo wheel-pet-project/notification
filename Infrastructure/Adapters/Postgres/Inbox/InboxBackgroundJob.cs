@@ -73,8 +73,8 @@ public class InboxBackgroundJob(
         {
             try
             {
-                var isSuccess = await mediator.Send(@event.ToCommand(), cancellationToken);
-                if (isSuccess) updateQueue.Enqueue(@event.EventId);
+                var isProcessingSuccess = await mediator.Send(@event.ToCommand(), cancellationToken);
+                if (isProcessingSuccess) updateQueue.Enqueue(@event.EventId);
             }
             catch (Exception e)
             {
@@ -86,10 +86,7 @@ public class InboxBackgroundJob(
     private const string QuerySql =
         """
         SELECT event_id AS EventId, 
-               type AS Type, 
-               content AS Content, 
-               occurred_on_utc AS OccurredOnUtc, 
-               processed_on_utc AS ProcessedOnUtc
+               content AS Content
         FROM inbox
         WHERE processed_on_utc IS NULL
         ORDER BY occurred_on_utc

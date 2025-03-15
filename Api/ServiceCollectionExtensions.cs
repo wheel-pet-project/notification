@@ -198,7 +198,7 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
-    
+
     public static IServiceCollection RegisterHealthCheckV1(this IServiceCollection services)
     {
         var getConnectionString = () =>

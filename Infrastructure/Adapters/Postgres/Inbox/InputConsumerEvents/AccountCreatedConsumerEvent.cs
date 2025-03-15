@@ -11,11 +11,11 @@ public class AccountCreatedConsumerEvent(
     string confirmationUrl)
     : IInputConsumerEvent
 {
-    public Guid EventId { get; init; } = eventId;
-    public Guid AccountId { get; init; } = accountId;
-    public string Email { get; init; } = email;
-    public string Phone { get; init; } = phone;
-    public string ConfirmationUrl { get; init; } = confirmationUrl;
+    public Guid EventId { get; } = eventId;
+    public Guid AccountId { get; } = accountId;
+    public string Email { get; } = email;
+    public string Phone { get; } = phone;
+    public string ConfirmationUrl { get; } = confirmationUrl;
 
     public IRequest<bool> ToCommand()
     {

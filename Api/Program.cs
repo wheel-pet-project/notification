@@ -8,7 +8,7 @@ public class Program
         var services = builder.Services;
 
         services.AddGrpc();
-        
+
         // Extensions
         services
             .RegisterDomainServices()

@@ -1,12 +1,13 @@
 {
   "version": 2,
-  "dgSpecHash": "3K9fiMJdWk4=",
+  "dgSpecHash": "rhIbq5Nop8g=",
   "success": true,
   "projectFilePath": "/Users/Nikita/RiderProjects/Carsharing.Notification/IntegrationTests/IntegrationTests.csproj",
   "expectedPackageFiles": [
     "/Users/Nikita/.nuget/packages/castle.core/5.1.1/castle.core.5.1.1.nupkg.sha512",
     "/Users/Nikita/.nuget/packages/coverlet.collector/6.0.2/coverlet.collector.6.0.2.nupkg.sha512",
     "/Users/Nikita/.nuget/packages/csharpfunctionalextensions/3.3.0/csharpfunctionalextensions.3.3.0.nupkg.sha512",
+    "/Users/Nikita/.nuget/packages/dapper/2.1.66/dapper.2.1.66.nupkg.sha512",
     "/Users/Nikita/.nuget/packages/docker.dotnet.enhanced/3.126.1/docker.dotnet.enhanced.3.126.1.nupkg.sha512",
     "/Users/Nikita/.nuget/packages/docker.dotnet.enhanced.x509/3.126.1/docker.dotnet.enhanced.x509.3.126.1.nupkg.sha512",
     "/Users/Nikita/.nuget/packages/fluentemail.core/3.0.2/fluentemail.core.3.0.2.nupkg.sha512",
