@@ -40,6 +40,11 @@ public class InboxConfiguration : IEntityTypeConfiguration<InboxEvent>
         builder.ToTable("inbox");
 
         builder.HasKey(x => x.EventId);
+        
+        builder.HasIndex(x => new { x.OccurredOnUtc, x.ProcessedOnUtc }, "IX_outbox_messages_unprocessed")
+            .IncludeProperties(x => new { x.EventId, x.Type })
+            .IsDescending(false, false)
+            .HasFilter("processed_on_utc IS NULL");
 
         builder.Property(x => x.EventId).HasColumnName("event_id").IsRequired();
         builder.Property(x => x.Type).HasColumnName("type").IsRequired();

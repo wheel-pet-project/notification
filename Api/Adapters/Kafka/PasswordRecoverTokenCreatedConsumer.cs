@@ -5,10 +5,14 @@ using MassTransit;
 
 namespace Api.Adapters.Kafka;
 
-public class PasswordRecoverTokenCreatedConsumer(IInbox inbox) : IConsumer<PasswordRecoverTokenCreated>
+public class PasswordRecoverTokenCreatedConsumer(
+    IServiceScopeFactory serviceScopeFactory, 
+    IInbox inbox) : IConsumer<PasswordRecoverTokenCreated>
 {
     public async Task Consume(ConsumeContext<PasswordRecoverTokenCreated> context)
     {
+        using var scope = serviceScopeFactory.CreateScope();
+        
         var @event = context.Message;
         var inputConsumerEvent = new PasswordRecoverTokenCreatedConsumerEvent(
             @event.EventId,

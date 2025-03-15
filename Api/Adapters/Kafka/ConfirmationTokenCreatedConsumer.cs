@@ -5,10 +5,14 @@ using MassTransit;
 
 namespace Api.Adapters.Kafka;
 
-public class AccountCreatedConsumer(IInbox inbox) : IConsumer<AccountCreated>
+public class AccountCreatedConsumer(
+    IServiceScopeFactory serviceScopeFactory, 
+    IInbox inbox) : IConsumer<AccountCreated>
 {
     public async Task Consume(ConsumeContext<AccountCreated> context)
     {
+        using var scope = serviceScopeFactory.CreateScope();
+        
         var @event = context.Message;
         var inputConsumerEvent = new AccountCreatedConsumerEvent(
             @event.EventId,

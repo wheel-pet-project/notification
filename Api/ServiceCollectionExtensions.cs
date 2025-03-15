@@ -34,8 +34,8 @@ public static class ServiceCollectionExtensions
                 {
                     ApplicationName = "Vehicle_fleet#" + Environment.MachineName,
                     Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
-                    Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5440"),
-                    Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "vehiclefleet_db",
+                    Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5420"),
+                    Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "notification_db",
                     Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
                     Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
                     BrowsableConnectionString = false
@@ -207,8 +207,8 @@ public static class ServiceCollectionExtensions
             {
                 ApplicationName = "Vehicle_fleet#" + Environment.MachineName,
                 Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
-                Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5440"),
-                Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "vehiclefleet_db",
+                Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5420"),
+                Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "notification_db",
                 Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
                 Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
                 BrowsableConnectionString = false
