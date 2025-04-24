@@ -29,7 +29,7 @@ public class InboxBackgroundJobShould : IntegrationTestBase
     public async Task MarkProcessedEvents()
     {
         // Arrange
-        var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
+        var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(DataSource);
         await inbox.Save(_event);
         var mediatorMock = new Mock<IMediator>();
         mediatorMock.Setup(x => x.Send(It.IsAny<IRequest<bool>>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -51,7 +51,7 @@ public class InboxBackgroundJobShould : IntegrationTestBase
     public async Task ReadAndMediatorSendCommandOneTimes()
     {
         // Arrange
-        var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(Context);
+        var inbox = new Infrastructure.Adapters.Postgres.Inbox.Inbox(DataSource);
         await inbox.Save(_event);
         var mediatorMock = new Mock<IMediator>();
         mediatorMock.Setup(x => x.Send(It.IsAny<IRequest<bool>>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);

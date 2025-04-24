@@ -1,6 +1,5 @@
 using Core.Domain.Services;
 using Core.Domain.SharedKernel.Exceptions.DataConsistencyViolationException;
-using Core.Domain.SharedKernel.ValueObjects;
 using Core.Ports.Postgres;
 using Core.Ports.Smtp;
 using MediatR;

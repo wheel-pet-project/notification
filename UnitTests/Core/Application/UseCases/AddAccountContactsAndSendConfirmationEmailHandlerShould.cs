@@ -1,5 +1,4 @@
 using Core.Application.UseCases.AddAccountContactsAndSendConfirmationEmail;
-using Core.Application.UseCases.SendPasswordRecoveryEmail;
 using Core.Domain.AccountContacts;
 using Core.Domain.EmailAggregate;
 using Core.Domain.Services;

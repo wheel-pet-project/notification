@@ -1,7 +1,6 @@
 using Core.Domain.AccountContacts;
 using Core.Ports.Postgres;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Adapters.Postgres.Repositories;
 
