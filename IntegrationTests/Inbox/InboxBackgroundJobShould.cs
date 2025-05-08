@@ -14,7 +14,7 @@ namespace IntegrationTests.Inbox;
 [TestSubject(typeof(InboxBackgroundJob))]
 public class InboxBackgroundJobShould : IntegrationTestBase
 {
-    private readonly IInputConsumerEvent _event = new PasswordRecoverTokenCreatedConsumerEvent(
+    private readonly IConvertibleToCommand _event = new PasswordRecoverTokenCreatedConsumerEvent(
         Guid.NewGuid(),
         Guid.NewGuid(),
         "someurl/");
@@ -42,7 +42,7 @@ public class InboxBackgroundJobShould : IntegrationTestBase
         // Assert
         var existEvents = Context.Inbox.Take(1).ToList();
         var actualEvent =
-            JsonConvert.DeserializeObject<IInputConsumerEvent>(existEvents.First().Content, _jsonSerializerSettings);
+            JsonConvert.DeserializeObject<IConvertibleToCommand>(existEvents.First().Content, _jsonSerializerSettings);
         Assert.NotNull(actualEvent);
         Assert.Equivalent(_event, actualEvent);
     }

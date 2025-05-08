@@ -21,11 +21,8 @@ public sealed class Email : Entity<Guid>
 
 
     public EmailAddress ToAddress { get; private set; } = null!;
-
     public EmailPart Subject { get; private set; } = null!;
-
     public EmailPart Body { get; private set; } = null!;
-
     public EmailPart? Html { get; private set; }
 
     public static Email Create(EmailAddress toAddress, EmailPart subject, EmailPart body, EmailPart? html = null)

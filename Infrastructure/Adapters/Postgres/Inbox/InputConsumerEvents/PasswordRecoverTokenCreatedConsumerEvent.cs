@@ -7,7 +7,7 @@ public class PasswordRecoverTokenCreatedConsumerEvent(
     Guid eventId,
     Guid accountId,
     string recoveryUrl)
-    : IInputConsumerEvent
+    : IConvertibleToCommand
 {
     public Guid EventId { get; } = eventId;
     public Guid AccountId { get; } = accountId;

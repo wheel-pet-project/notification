@@ -3,7 +3,7 @@ using Core.Domain.SharedKernel.ValueObjects;
 
 namespace Core.Domain.AccountContacts;
 
-public class AccountContacts
+public sealed class AccountContacts
 {
     private AccountContacts()
     {
@@ -18,8 +18,8 @@ public class AccountContacts
 
 
     public Guid AccountId { get; private set; }
-    public EmailAddress EmailAddress { get; private set; }
-    public Phone Phone { get; private set; }
+    public EmailAddress EmailAddress { get; private set; } = null!;
+    public Phone Phone { get; private set; } = null!;
 
     public static AccountContacts Create(Guid accountId, EmailAddress emailAddress, Phone phone)
     {

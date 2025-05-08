@@ -11,7 +11,7 @@ public class InboxShould : IntegrationTestBase
 {
     private Infrastructure.Adapters.Postgres.Inbox.Inbox _inbox = null!;
 
-    private readonly IInputConsumerEvent _event = new PasswordRecoverTokenCreatedConsumerEvent(
+    private readonly IConvertibleToCommand _event = new PasswordRecoverTokenCreatedConsumerEvent(
         Guid.NewGuid(),
         Guid.NewGuid(),
         "someurl/");
@@ -34,7 +34,7 @@ public class InboxShould : IntegrationTestBase
         // Assert
         var existsEvents = Context.Inbox.Take(1).ToList();
         var actualEvent =
-            JsonConvert.DeserializeObject<IInputConsumerEvent>(existsEvents.First().Content, _jsonSerializerSettings);
+            JsonConvert.DeserializeObject<IConvertibleToCommand>(existsEvents.First().Content, _jsonSerializerSettings);
         Assert.NotNull(actualEvent);
         Assert.Equivalent(_event, actualEvent);
     }

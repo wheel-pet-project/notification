@@ -9,7 +9,7 @@ public class AccountCreatedConsumerEvent(
     string email,
     string phone,
     string confirmationUrl)
-    : IInputConsumerEvent
+    : IConvertibleToCommand
 {
     public Guid EventId { get; } = eventId;
     public Guid AccountId { get; } = accountId;

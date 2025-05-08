@@ -86,47 +86,40 @@ public static class ServiceCollectionExtensions
         {
             x.UsingInMemory();
 
-
             x.AddRider(rider =>
             {
+                const string notificationGroupId = "notification-consumer-group";
+                
                 rider.AddConsumer<AccountCreatedConsumer>();
                 rider.AddConsumer<PasswordRecoverTokenCreatedConsumer>();
 
                 rider.UsingKafka((context, k) =>
                 {
-                    k.Host((Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS") ?? "localhost:9092").Split("__"));
                     k.TopicEndpoint<AccountCreated>("account-created-topic",
-                        "notification-consumer-group",
-                        e =>
-                        {
-                            e.EnableAutoOffsetStore = false;
-                            e.EnablePartitionEof = true;
-                            e.AutoOffsetReset = AutoOffsetReset.Earliest;
-                            e.CreateIfMissing();
-                            e.UseKillSwitch(cfg =>
-                                cfg.SetActivationThreshold(1)
-                                    .SetRestartTimeout(TimeSpan.FromMinutes(1))
-                                    .SetTripThreshold(0.05)
-                                    .SetTrackingPeriod(TimeSpan.FromMinutes(1)));
-                            e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
-                            e.ConfigureConsumer<AccountCreatedConsumer>(context);
-                        });
+                        notificationGroupId,
+                        ConfigureEndpoint<AccountCreatedConsumer, AccountCreated>);
                     k.TopicEndpoint<PasswordRecoverTokenCreated>("password-recover-token-created-topic",
-                        "notification-consumer-group",
-                        e =>
-                        {
-                            e.EnableAutoOffsetStore = false;
-                            e.EnablePartitionEof = true;
-                            e.AutoOffsetReset = AutoOffsetReset.Earliest;
-                            e.CreateIfMissing();
-                            e.UseKillSwitch(cfg =>
-                                cfg.SetActivationThreshold(1)
-                                    .SetRestartTimeout(TimeSpan.FromMinutes(1))
-                                    .SetTripThreshold(0.05)
-                                    .SetTrackingPeriod(TimeSpan.FromMinutes(1)));
-                            e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
-                            e.ConfigureConsumer<PasswordRecoverTokenCreatedConsumer>(context);
-                        });
+                        notificationGroupId,
+                        ConfigureEndpoint<PasswordRecoverTokenCreatedConsumer, PasswordRecoverTokenCreated>);
+                    
+                    k.Host((Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS") ?? "localhost:9092").Split("__"));
+                    return;
+
+                    void ConfigureEndpoint<TConsumer, TEvent>(IKafkaTopicReceiveEndpointConfigurator<Ignore, TEvent> e)
+                        where TConsumer : class, IConsumer
+                        where TEvent : class
+                    {
+                        e.EnableAutoOffsetStore = false;
+                        e.EnablePartitionEof = true;
+                        e.AutoOffsetReset = AutoOffsetReset.Earliest;
+                        e.CreateIfMissing();
+                        e.UseKillSwitch(cfg => cfg.SetActivationThreshold(1)
+                            .SetRestartTimeout(TimeSpan.FromMinutes(1))
+                            .SetTripThreshold(0.05)
+                            .SetTrackingPeriod(TimeSpan.FromMinutes(1)));
+                        e.UseMessageRetry(retry => retry.Interval(200, TimeSpan.FromSeconds(1)));
+                        e.ConfigureConsumer<TConsumer>(context);
+                    }
                 });
             });
         });
@@ -201,29 +194,35 @@ public static class ServiceCollectionExtensions
 
     public static IServiceCollection RegisterHealthCheckV1(this IServiceCollection services)
     {
-        var getConnectionString = () =>
-        {
-            var connectionBuilder = new NpgsqlConnectionStringBuilder
-            {
-                ApplicationName = "Vehicle_fleet#" + Environment.MachineName,
-                Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
-                Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5420"),
-                Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "notification_db",
-                Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
-                Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
-                BrowsableConnectionString = false
-            };
-
-            return connectionBuilder.ConnectionString;
-        };
-
         services.AddGrpcHealthChecks()
-            .AddNpgSql(getConnectionString(), timeout: TimeSpan.FromSeconds(10))
+            .AddNpgSql(GetConnectionString(), timeout: TimeSpan.FromSeconds(10))
             .AddKafka(cfg =>
                     cfg.BootstrapServers = (Environment.GetEnvironmentVariable("BOOTSTRAP_SERVERS")
                                             ?? "localhost:9092").Split("__")[0],
                 timeout: TimeSpan.FromSeconds(10));
 
         return services;
+
+        string GetConnectionString()
+        {
+            var connectionBuilder = BuildConnectionString();
+
+            return connectionBuilder.ConnectionString;
+        }
+
+        NpgsqlConnectionStringBuilder BuildConnectionString()
+        {
+            var connectionBuilder = new NpgsqlConnectionStringBuilder
+            {
+                ApplicationName = "Driving_license#" + Environment.MachineName,
+                Host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "localhost",
+                Port = int.Parse(Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5430"),
+                Database = Environment.GetEnvironmentVariable("POSTGRES_DB") ?? "drivinglicense_db",
+                Username = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "postgres",
+                Password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? "password",
+                BrowsableConnectionString = false
+            };
+            return connectionBuilder;
+        }
     }
 }
